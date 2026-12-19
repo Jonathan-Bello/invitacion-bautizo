@@ -5,7 +5,7 @@ Fecha: 2026-12-12 · Versión: 1 (aprobada)
 
 ## 1. Dirección
 
-**Brief.** Invitación web de una sola página para el bautizo de Carlos Fermín Bello Olivares, hijo de Fermín Adair Bello López y Ana Karla Olivares Valdez. Sábado 9 de enero de 2027: misa a las 11:00 en la Parroquia de San Rafael y comida a las 13:00 en Ahumados Papá Beto (Hidalgo 1503, col. San Rafael, Teziutlán, Puebla, frente a la iglesia). Unos 70 invitados, se abre casi siempre en celular desde WhatsApp. La acción principal es **confirmar asistencia por WhatsApp**. La invitación es personalizada por familia (nombre y número de pases).
+**Brief.** Invitación web de una sola página para el bautizo de Carlos Fermín Bello Olivares, hijo de Fermín Adair Bello López y Ana Karla Olivares Valdez. Sábado 9 de enero de 2027: misa a las 11:00 en la Parroquia de San Rafael y comida a las 13:00 en Ahumados Papá Beto (Hidalgo 1503, col. San Rafael, Teziutlán, Puebla, frente a la iglesia). Unos 70 invitados, se abre casi siempre en celular desde WhatsApp. La acción principal es **confirmar asistencia por WhatsApp**. La invitación es personalizada por familia (solo el nombre; ellos avisan cuántos irán).
 
 **Tono.** Celestial, sereno, familiar. Sí: luminoso, tierno, solemne. No: infantil de caricatura (nada de ositos ni biberones).
 
@@ -250,7 +250,7 @@ Reglas: un solo movimiento de firma; nada bloquea más de 400 ms salvo la apertu
 - Mapas: Papá Beto https://maps.app.goo.gl/QmbJV9noH8bhiLzF9 (Hidalgo 1503, col. San Rafael, 19.8101264, -97.3621538) · Parroquia de San Rafael https://maps.app.goo.gl/QesrXTM9ZPR3TmWk7 (falta resolver coordenadas para el mapa embebido).
 - Número de WhatsApp definitivo del papá (temporal: el de Jonathan).
 - Aprobar los detalles ocultos (7.4) y la cita bíblica.
-- Lista de familias y pases.
+- Lista de familias.
 
 ### Textos propuestos
 

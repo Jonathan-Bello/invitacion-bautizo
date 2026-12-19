@@ -1,4 +1,4 @@
-<!-- Lee ?i=<token> y personaliza nombre, pases y enlaces de WhatsApp (sin servidor) -->
+<!-- Lee ?i=<token> y personaliza el nombre y los enlaces de WhatsApp (sin servidor) -->
 <script>
   import { decodeGuest } from "@utils/guest";
   import { getWhatsappUrl } from "@utils/whatsapp";
@@ -7,10 +7,6 @@
     const guest = decodeGuest(new URLSearchParams(location.search).get("i"));
     if (!guest) return;
     document.querySelectorAll("[data-guest-name]").forEach((el) => (el.textContent = guest.name));
-    document.querySelectorAll<HTMLElement>("[data-guest-passes]").forEach((el) => {
-      el.textContent = `${guest.passes} ${guest.passes === 1 ? "persona" : "personas"}`;
-      el.hidden = false;
-    });
     const url = getWhatsappUrl(guest);
     document.querySelectorAll<HTMLAnchorElement>("[data-rsvp]").forEach((a) => (a.href = url));
   }

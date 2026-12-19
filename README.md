@@ -63,4 +63,4 @@ Desarrollado por Jonathan Alexis Bello López.
 
 ## QR por familia
 
-`npm run qr -- "Familia Pérez" 4` genera `qr/familia-perez.png` y `.svg` con un enlace `/?i=<token>` que muestra el nombre y el número de pases y prellena el WhatsApp. Para varias familias: `npm run qr -- --csv familias.csv` (columnas `nombre,pases`). Define `SITE_URL` con el dominio final antes de imprimir.
+`npm run qr -- "Familia Pérez"` genera `qr/familia-perez.png` y `.svg` con un enlace `/?i=<token>` que muestra el nombre y prellena el WhatsApp (ellos dicen cuántos irán, sin límite). Para varias familias: `npm run qr -- --csv familias.csv` (columna `nombre`). Define `SITE_URL` con el dominio final antes de imprimir.
