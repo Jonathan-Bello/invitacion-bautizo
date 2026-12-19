@@ -1,0 +1,39 @@
+---
+// Efectos Three.js: polvo de estrellas con parallax y confeti dorado.
+// Es opcional: sin WebGL, con movimiento reducido o en equipos lentos no se monta
+// y el sitio conserva sus animaciones SVG/CSS.
+---
+
+<magic-fx aria-hidden="true"></magic-fx>
+
+<style>
+  magic-fx {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 800ms var(--ease-out);
+  }
+
+  magic-fx[data-ready] {
+    opacity: 1;
+  }
+
+  magic-fx :global(canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<script>
+  import { canRun3D } from "@utils/webgl";
+
+  // Three.js solo se descarga si el equipo puede con los efectos 3D
+  if (canRun3D() && !customElements.get("magic-fx")) {
+    import("@utils/magicfx").then(({ MagicFx }) => {
+      if (!customElements.get("magic-fx")) customElements.define("magic-fx", MagicFx);
+    });
+  }
+</script>

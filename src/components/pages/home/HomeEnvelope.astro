@@ -161,6 +161,23 @@ const { guestName } = Astro.props;
     animation: seal-pulse 1200ms var(--ease-in-out) 600ms 3;
   }
 
+  .env-seal :global(.seal-3d) {
+    position: absolute;
+    inset: -6px;
+    width: calc(100% + 12px);
+    height: calc(100% + 12px);
+    opacity: 0;
+    transition: opacity 400ms var(--ease-out);
+  }
+
+  .env-seal[data-three="ready"] :global(.seal-3d) {
+    opacity: 1;
+  }
+
+  .env-seal[data-three="ready"] :global(svg) {
+    opacity: 0;
+  }
+
   .skip {
     visibility: hidden;
   }
@@ -276,6 +293,7 @@ const { guestName } = Astro.props;
 
 <script>
   import { playSfx } from "@utils/sound";
+  import { canRun3D } from "@utils/webgl";
 
   class InvitationEnvelope extends HTMLElement {
     private timers: number[] = [];
@@ -290,9 +308,27 @@ const { guestName } = Astro.props;
       this.querySelector("[data-open]")?.addEventListener("click", this.open);
       this.querySelector("[data-seal]")?.addEventListener("click", this.open);
       this.querySelector("[data-skip]")?.addEventListener("click", this.skip);
+      this.mountSeal3d();
+    }
+
+    private seal?: { dispose: () => void };
+
+    // Sello de lacre en 3D (opcional). El SVG queda como respaldo.
+    private mountSeal3d() {
+      const host = this.querySelector<HTMLElement>("[data-seal]");
+      if (!host || !canRun3D()) return;
+      const run = () =>
+        import("@utils/seal3d")
+          .then(({ mountSeal }) => {
+            if (this.dataset.state === "open") return;
+            this.seal = mountSeal(host) ?? undefined;
+          })
+          .catch(() => {});
+      window.setTimeout(run, 400);
     }
 
     disconnectedCallback() {
+      this.seal?.dispose();
       this.timers.forEach((timer) => window.clearTimeout(timer));
       document.documentElement.removeAttribute("data-invitation");
     }
@@ -332,6 +368,7 @@ const { guestName } = Astro.props;
       this.dataset.state = "open";
       this.reveal();
       this.later(() => {
+        this.seal?.dispose();
         this.hidden = true;
         this.style.display = "none";
         document.getElementById("inicio")?.focus({ preventScroll: true });
