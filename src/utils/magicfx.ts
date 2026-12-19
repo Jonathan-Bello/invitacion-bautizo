@@ -3,6 +3,8 @@ import {
   BufferAttribute,
   BufferGeometry,
   OrthographicCamera,
+  Mesh,
+  PlaneGeometry,
   Points,
   Scene,
   ShaderMaterial,
@@ -45,13 +47,39 @@ const DUST_FRAG = /* glsl */ `
   void main() {
     vec2 p = gl_PointCoord - 0.5;
     float d = length(p);
-    float core = smoothstep(0.5, 0.0, d);
+    float core = (1.0 - smoothstep(0.0, 0.5, d));
     // destello en cruz
     float cross = max(0.0, 1.0 - abs(p.x) * 14.0) * max(0.0, 0.5 - abs(p.y)) * 2.0
                 + max(0.0, 1.0 - abs(p.y) * 14.0) * max(0.0, 0.5 - abs(p.x)) * 2.0;
     float a = (core * core + cross * 0.35) * vTwinkle * (0.35 + vDepth * 0.5);
     if (a < 0.01) discard;
     gl_FragColor = vec4(uColor, a);
+  }
+`;
+
+const BLOOM_VERT = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const BLOOM_FRAG = /* glsl */ `
+  precision mediump float;
+  uniform float uP;
+  uniform float uAspect;
+  varying vec2 vUv;
+  void main() {
+    vec2 c = (vUv - vec2(0.5, 0.55)) * vec2(uAspect, 1.0);
+    float d = length(c);
+    float radius = 0.08 + uP * 1.5;
+    float core = exp(-d * d / (radius * radius * 0.5));
+    float ring = (1.0 - smoothstep(0.0, 0.1, abs(d - radius * 0.9))) * 0.5;
+    float fade = sin(uP * 3.14159);
+    float a = (core * 0.85 + ring) * fade;
+    vec3 col = mix(vec3(1.0, 0.92, 0.7), vec3(0.85, 0.93, 1.0), clamp(d * 1.2, 0.0, 1.0));
+    gl_FragColor = vec4(col, a);
   }
 `;
 
@@ -111,6 +139,9 @@ export class MagicFx extends HTMLElement {
   private frames = 0;
   private frameTimeSum = 0;
   private confettiSeen = false;
+  private bloom?: Mesh;
+  private bloomMat?: ShaderMaterial;
+  private bloomStart = -1;
   private observer?: IntersectionObserver;
 
   connectedCallback() {
@@ -133,6 +164,7 @@ export class MagicFx extends HTMLElement {
     this.resize();
     this.buildDust();
     this.buildConfetti();
+    this.buildBloom();
 
     window.addEventListener("resize", this.resize, { passive: true });
     window.addEventListener("pointermove", this.onPointer, { passive: true });
@@ -171,6 +203,11 @@ export class MagicFx extends HTMLElement {
     this.camera.bottom = this.h;
     this.camera.updateProjectionMatrix();
     this.dustMat?.uniforms.uView.value.set(this.w, this.h);
+    if (this.bloom && this.bloomMat) {
+      this.bloom.position.set(this.w / 2, this.h / 2, 0);
+      this.bloom.scale.set(this.w, -this.h, 1);
+      this.bloomMat.uniforms.uAspect.value = this.w / this.h;
+    }
   };
 
   private buildDust() {
@@ -241,6 +278,24 @@ export class MagicFx extends HTMLElement {
     this.scene.add(points);
   }
 
+  // Destello de luz que "atraviesa" el sobre al abrirse
+  private buildBloom() {
+    this.bloomMat = new ShaderMaterial({
+      vertexShader: BLOOM_VERT,
+      fragmentShader: BLOOM_FRAG,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      blending: AdditiveBlending,
+      uniforms: { uP: { value: 0 }, uAspect: { value: this.w / this.h } },
+    });
+    this.bloom = new Mesh(new PlaneGeometry(1, 1), this.bloomMat);
+    this.bloom.visible = false;
+    this.bloom.frustumCulled = false;
+    this.bloom.renderOrder = 10;
+    this.scene.add(this.bloom);
+  }
+
   // Lanza confeti desde (x, y) en píxeles
   private burst(x: number, y: number, amount: number, spread = 1) {
     for (let n = 0; n < amount; n++) {
@@ -281,6 +336,7 @@ export class MagicFx extends HTMLElement {
   }
 
   private onOpen = () => {
+    this.bloomStart = performance.now() + 900;
     // Pequeño retraso para que coincida con la apertura del sobre
     window.setTimeout(() => this.burst(this.w / 2, this.h * 0.55, 150, 1.4), 350);
     window.setTimeout(() => this.burst(this.w * 0.25, this.h * 0.7, 60, 0.8), 650);

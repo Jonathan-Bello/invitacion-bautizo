@@ -35,5 +35,6 @@
     import("@utils/magicfx").then(({ MagicFx }) => {
       if (!customElements.get("magic-fx")) customElements.define("magic-fx", MagicFx);
     });
+    import("@utils/fx/init").then(({ initFx }) => initFx()).catch(() => {});
   }
 </script>

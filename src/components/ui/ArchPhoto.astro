@@ -9,6 +9,7 @@ interface Props {
   // Texto del marcador mientras no hay foto
   placeholder?: string;
   draw?: boolean;
+  fx?: string;
   class?: string;
 }
 
@@ -17,11 +18,16 @@ const {
   alt = "",
   placeholder = "[pendiente: foto]",
   draw = false,
+  fx,
   class: className,
 } = Astro.props;
 ---
 
-<div class:list={["arch-photo relative aspect-4/5", className]} data-draw={draw ? "" : undefined}>
+<div
+  class:list={["arch-photo relative aspect-4/5", className]}
+  data-draw={draw ? "" : undefined}
+  data-fx={fx}
+>
   <svg
     class="arch-frame pointer-events-none absolute -inset-3 size-[calc(100%+1.5rem)]"
     viewBox="0 0 100 125"

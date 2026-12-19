@@ -205,7 +205,7 @@ const { guestName } = Astro.props;
   }
 
   invitation-envelope[data-state="opening"] .scene {
-    animation: scene-leave 600ms var(--ease-in) 1200ms forwards;
+    animation: scene-leave 700ms var(--ease-in) 1100ms forwards;
   }
 
   invitation-envelope[data-state="opening"] .intro,
@@ -259,8 +259,9 @@ const { guestName } = Astro.props;
 
   @keyframes scene-leave {
     to {
-      transform: translateY(40px);
+      transform: scale(2.4);
       opacity: 0;
+      filter: blur(6px);
     }
   }
 

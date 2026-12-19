@@ -23,6 +23,7 @@ const second = letters(BABY.secondName, BABY.firstName.length);
   class="relative isolate flex min-h-svh flex-col items-center overflow-hidden bg-linear-to-b from-accent-200 via-accent-100 to-bg px-5 pb-20 pt-16 text-center outline-none md:pt-24"
 >
   <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+    <div data-fx="sky" class="absolute inset-0"></div>
     <ArtCloud class="cloud cloud-1 absolute -left-16 top-[8%] w-56 text-neutral-50/80" />
     <ArtCloud class="cloud cloud-2 absolute -right-20 top-[34%] w-64 text-neutral-50/70" />
     <ArtCloud class="cloud cloud-3 absolute -left-24 bottom-[8%] w-72 text-neutral-50" />
@@ -33,6 +34,8 @@ const second = letters(BABY.secondName, BABY.firstName.length);
     <ArtSparkle class="sparkle sparkle-b absolute left-[6%] top-[44%] size-4" />
     <ArtSparkle class="sparkle absolute right-[8%] bottom-[16%] size-4" />
   </div>
+
+  <div data-fx="dove" class="pointer-events-none absolute inset-0 z-20" aria-hidden="true"></div>
 
   <p
     class="hero-in text-xs font-semibold uppercase leading-[1.4] tracking-[0.08em] text-accent-800"
@@ -45,6 +48,7 @@ const second = letters(BABY.secondName, BABY.firstName.length);
     <div class="rays" aria-hidden="true"></div>
     <ArchPhoto
       draw
+      fx="photo"
       src={heroPhoto}
       alt="Carlos sonriendo, sentado en un caballito de carrusel"
       class="w-full"
@@ -101,6 +105,16 @@ const second = letters(BABY.secondName, BABY.firstName.length);
 </section>
 
 <style>
+  /* Con Three.js activo, el cielo y la paloma SVG ceden su lugar */
+  #inicio[data-sky3d="ready"] :global(.cloud) {
+    opacity: 0;
+    transition: opacity 600ms var(--ease-out);
+  }
+
+  #inicio[data-dove3d="ready"] :global(.dove:not(.dove-2)) {
+    visibility: hidden;
+  }
+
   /* Estado inicial oculto solo mientras el sobre está cerrado; sin JS todo se ve */
   :global(html[data-invitation="closed"]) .hero-in,
   :global(html[data-invitation="closed"]) .letter,
