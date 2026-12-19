@@ -50,7 +50,7 @@ export const EVENTS: EventPlace[] = [
     address: "Av. Hidalgo 1503, col. San Rafael, Teziutlán, Puebla (frente a la parroquia)",
     mapUrl: "https://maps.app.goo.gl/QmbJV9noH8bhiLzF9",
     embed: "19.8101264,-97.3621538",
-    note: "Duración aproximada: 5 horas",
+    note: "Comida tipo buffet · Duración aproximada: 5 horas",
   },
 ];
 
