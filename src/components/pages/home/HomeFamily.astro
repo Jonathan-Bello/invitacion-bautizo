@@ -1,6 +1,5 @@
 ---
 import { GODPARENTS, PARENTS } from "@data/event";
-import ArchPhoto from "@components/ui/ArchPhoto.astro";
 import Reveal from "@components/ui/Reveal.astro";
 import SectionTitle from "@components/ui/SectionTitle.astro";
 
@@ -15,15 +14,9 @@ const groups = [
     <Reveal>
       <SectionTitle label="Con amor" title="Su familia" />
     </Reveal>
-    <Reveal delay={1}>
-      <ArchPhoto
-        placeholder="[pendiente: foto de los papás con Carlos, vertical 4:5]"
-        class="w-56 md:w-64"
-      />
-    </Reveal>
     <div class="grid w-full gap-10 md:grid-cols-2 md:gap-16">
       {groups.map((group, i) => (
-        <Reveal delay={i + 2} class="text-center">
+        <Reveal delay={i + 1} class="text-center">
           <h3 class="text-xs font-semibold uppercase leading-[1.4] tracking-[0.08em] text-muted">
             {group.label}
           </h3>
