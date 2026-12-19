@@ -1,11 +1,9 @@
 ---
 import { EVENTS } from "@data/event";
 
-// Cuadro de diálogo estilo juego de plataformas: retrato, nombre, texto letra por letra
-// con balbuceo sintetizado. Plumín (la avecita de la portada) da la bienvenida.
 const [mass, lunch] = EVENTS;
 const lines = [
-  "¡Hola{name}! Soy Plumín. Te estaba esperando.",
+  "¡Hola{name}! Soy el Jinjo azul. ¡Te estaba esperando!",
   "Carlos Fermín va a ser bautizado y, de paso, ¡cumple 1 año!",
   `Será el sábado 9 de enero. La misa es a las ${mass?.time ?? "11:00 h"} en ${mass?.place ?? "la parroquia"}.`,
   `Después hay comida en ${lunch?.place ?? "el restaurante"}, ¡frente a la iglesia!`,
@@ -13,181 +11,218 @@ const lines = [
 ];
 ---
 
-<game-dialog hidden data-lines={JSON.stringify(lines)} role="dialog" aria-label="Mensaje de Plumín">
+<game-dialog
+  id="jinjo-dialog"
+  hidden
+  data-lines={JSON.stringify(lines)}
+  role="dialog"
+  aria-modal="false"
+  aria-labelledby="jinjo-dialog-title"
+>
   <div class="box">
     <div class="portrait" aria-hidden="true">
-      <svg viewBox="0 0 64 64">
-        <path d="M32 6l-6 12 6-4 6 4z" fill="#f2c230"></path>
-        <circle cx="32" cy="36" r="24" fill="#cfe6ff" stroke="#1d2e5d" stroke-width="3"></circle>
-        <circle cx="23" cy="32" r="8" fill="#fff" stroke="#1d2e5d" stroke-width="2"></circle>
-        <circle cx="41" cy="32" r="8" fill="#fff" stroke="#1d2e5d" stroke-width="2"></circle>
-        <circle cx="25" cy="33" r="3.4" fill="#1d2e5d"></circle>
-        <circle cx="43" cy="33" r="3.4" fill="#1d2e5d"></circle>
-        <path
-          class="beak"
-          d="M27 42l5 7 5-7z"
-          fill="#f0883a"
-          stroke="#1d2e5d"
-          stroke-width="2"
-          stroke-linejoin="round"
-        ></path>
-      </svg>
+      <img
+        src="/images/jinjo/blue-jinjo-dialogue.png"
+        width="27"
+        height="21"
+        alt=""
+        class="portrait-head"
+      />
     </div>
     <div class="body">
-      <p class="name">Plumín</p>
-      <p class="text" data-text aria-live="polite"></p>
+      <h2 id="jinjo-dialog-title" class="name">
+        Jinjo azul
+      </h2>
+      <div class="message" aria-hidden="true">
+        <p class="text measure" data-measure></p>
+        <p class="text" data-text></p>
+      </div>
+      <p class="visually-hidden" data-announcement aria-live="polite" aria-atomic="true"></p>
       <div class="actions">
         <a data-confirm hidden class="confirm" href="#confirmar">
           Confirmar
         </a>
         <button type="button" data-next class="next">
-          Siguiente <span aria-hidden="true">▶</span>
-        </button>
-        <button type="button" data-close class="close" aria-label="Cerrar">
-          ✕
+          <span data-next-label>Siguiente</span>{" "}
+          <span class="arrow" aria-hidden="true">
+            ▶
+          </span>
         </button>
       </div>
     </div>
+    <button type="button" data-close class="close" aria-label="Cerrar diálogo">
+      ✕
+    </button>
   </div>
 </game-dialog>
 
 <style>
   game-dialog {
     position: fixed;
-    left: 0.75rem;
-    right: 0.75rem;
+    inset-inline: 0.75rem;
     bottom: calc(5.25rem + env(safe-area-inset-bottom));
     z-index: 45;
     margin-inline: auto;
-    max-width: 30rem;
+    max-width: 44rem;
+    max-height: calc(100svh - 6.5rem - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    border-radius: 1rem;
+    color: #fff;
   }
 
-  game-dialog[hidden] {
+  game-dialog[hidden],
+  .actions [hidden] {
     display: none;
   }
 
   .box {
+    position: relative;
     display: flex;
-    gap: 0.75rem;
-    padding: 0.75rem;
-    border: 4px solid var(--color-accent-900);
-    border-radius: 1.25rem;
-    background: var(--color-neutral-50);
-    box-shadow: 0 6px 0 rgb(29 46 93 / 0.4);
-    animation: dialog-in 420ms var(--ease-back) both;
+    align-items: center;
+    gap: clamp(0.75rem, 3vw, 1.5rem);
+    padding: 1.25rem clamp(0.875rem, 3vw, 1.5rem);
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 1rem;
+    background: rgb(0 0 0 / 0.9);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.22);
+    animation: dialog-in 180ms ease-out both;
   }
 
   @keyframes dialog-in {
     from {
       opacity: 0;
-      transform: translateY(40px) scale(0.9);
     }
   }
 
   .portrait {
-    flex: none;
-    width: 3.75rem;
-    height: 3.75rem;
-    border: 3px solid var(--color-accent-900);
-    border-radius: 9999px;
-    background: var(--color-accent-100);
-    overflow: hidden;
+    flex: 0 0 clamp(3.75rem, 16vw, 6rem);
+    display: grid;
+    place-items: center;
     align-self: flex-start;
+    min-height: 5rem;
+    padding-top: 0.75rem;
   }
 
-  game-dialog[data-talking] .beak {
-    animation: beak-talk 140ms steps(2) infinite alternate;
-    transform-origin: 32px 42px;
+  .portrait-head {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+    transform-origin: 50% 80%;
   }
 
-  @keyframes beak-talk {
-    to {
-      transform: scaleY(0.4);
+  game-dialog[data-talking] .portrait-head {
+    animation: jinjo-talk 180ms steps(2, end) infinite;
+  }
+
+  @keyframes jinjo-talk {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-5deg);
+    }
+    35% {
+      transform: translateY(-3px) rotate(7deg);
+    }
+    70% {
+      transform: translateY(1px) rotate(-2deg);
     }
   }
 
   .body {
     flex: 1;
     min-width: 0;
+    padding-top: 0.25rem;
   }
-
   .name {
-    display: inline-block;
-    margin-bottom: 0.25rem;
-    padding: 0 0.6rem;
-    border-radius: 9999px;
-    background: var(--color-gold-300);
-    border: 2px solid var(--color-accent-900);
-    font-size: 0.75rem;
+    margin: 0 2rem 0.5rem 0;
+    color: rgb(255 255 255 / 0.65);
+    font-size: 0.65rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--color-accent-900);
   }
 
+  .message {
+    display: grid;
+  }
   .text {
-    min-height: 3.2em;
-    font-size: 1rem;
+    grid-area: 1 / 1;
+    margin: 0;
+    min-height: 3.1em;
+    font-family: var(--font-poppins), sans-serif;
+    font-size: clamp(0.95rem, 2.5vw, 1.125rem);
     font-weight: 600;
-    line-height: 1.6;
-    color: var(--color-ink);
+    line-height: 1.55;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+    color: #fff;
+    text-shadow: 1px 2px 0 #000;
   }
-
+  .measure {
+    visibility: hidden;
+    pointer-events: none;
+  }
   .actions {
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    gap: 0.5rem;
-    margin-top: 0.25rem;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin-top: 0.75rem;
   }
-
   .next,
   .confirm {
-    min-height: 2.5rem;
-    padding: 0 1rem;
-    border: 3px solid var(--color-accent-900);
-    border-radius: 9999px;
-    background: var(--color-accent-500);
-    color: #fff;
-    font-weight: 700;
-    box-shadow: 0 4px 0 var(--color-accent-900);
     display: inline-flex;
     align-items: center;
-    cursor: pointer;
-    transition:
-      transform 90ms var(--ease-out),
-      box-shadow 90ms var(--ease-out);
-  }
-
-  .next:active,
-  .confirm:active {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 var(--color-accent-900);
-  }
-
-  .next span {
-    margin-left: 0.35rem;
-    animation: next-bob 700ms var(--ease-in-out) infinite alternate;
-  }
-
-  @keyframes next-bob {
-    to {
-      transform: translateX(3px);
-    }
-  }
-
-  .close {
-    min-height: 2.5rem;
-    min-width: 2.5rem;
-    border-radius: 9999px;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    color: #fff;
+    background: transparent;
+    font-size: 0.75rem;
     font-weight: 700;
-    color: var(--color-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
   }
-
+  .next:hover,
+  .confirm:hover,
+  .close:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+  .next:focus-visible,
+  .confirm:focus-visible,
+  .close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  .confirm {
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+  }
+  .arrow {
+    font-size: 0.7rem;
+  }
+  .close {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: #fff;
+    border-radius: 50%;
+    background: transparent;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
   @media (prefers-reduced-motion: reduce) {
     .box,
-    .next span,
-    game-dialog[data-talking] .beak {
+    game-dialog[data-talking] .portrait-head {
       animation: none;
     }
   }
@@ -202,26 +237,40 @@ const lines = [
     private timer = 0;
     private typing = false;
     private textEl!: HTMLElement;
+    private measureEl!: HTMLElement;
+    private announcement!: HTMLElement;
     private nextBtn!: HTMLButtonElement;
+    private nextLabel!: HTMLElement;
     private confirmEl!: HTMLElement;
+    private returnFocus?: HTMLElement;
+    private listeners?: AbortController;
+    private reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     connectedCallback() {
+      this.listeners?.abort();
+      this.listeners = new AbortController();
+      const options = { signal: this.listeners.signal };
       this.lines = JSON.parse(this.dataset.lines ?? "[]");
       this.textEl = this.querySelector("[data-text]")!;
+      this.measureEl = this.querySelector("[data-measure]")!;
+      this.announcement = this.querySelector("[data-announcement]")!;
       this.nextBtn = this.querySelector("[data-next]")!;
+      this.nextLabel = this.querySelector("[data-next-label]")!;
       this.confirmEl = this.querySelector("[data-confirm]")!;
-      this.nextBtn.addEventListener("click", this.advance);
-      this.querySelector(".text")?.addEventListener("click", this.advance);
-      this.querySelector("[data-close]")?.addEventListener("click", this.close);
-      this.confirmEl.addEventListener("click", this.close);
-
-      // Solo aparece cuando tocan a Plumín
-      document.addEventListener("plumin:poke", this.show);
+      this.nextBtn.addEventListener("click", this.advance, options);
+      this.querySelector("[data-close]")?.addEventListener("click", this.close, options);
+      this.confirmEl.addEventListener("click", () => this.close(false), options);
+      document.addEventListener("jinjo:interact", this.show, options);
+      document.addEventListener("keydown", this.onKey, options);
+      this.reduced.addEventListener("change", this.onReducedMotion, options);
     }
 
     disconnectedCallback() {
       window.clearTimeout(this.timer);
-      document.removeEventListener("plumin:poke", this.show);
+      this.listeners?.abort();
+      this.typing = false;
+      this.hidden = true;
+      this.setTalking(false);
     }
 
     private guestName() {
@@ -229,60 +278,79 @@ const lines = [
       return raw && raw !== "Familia y amigos" ? `, ${raw}` : "";
     }
 
-    private show = () => {
-      if (!this.hidden) return;
+    private show = (event: Event) => {
+      if ((event as CustomEvent<{ color: string }>).detail?.color !== "blue" || !this.hidden)
+        return;
+      this.returnFocus =
+        document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
       this.hidden = false;
       this.index = 0;
       this.type();
+      this.nextBtn.focus({ preventScroll: true });
     };
 
-    private close = () => {
+    private setTalking(talking: boolean) {
+      this.toggleAttribute("data-talking", talking);
+      document.dispatchEvent(
+        new CustomEvent("jinjo:dialog", {
+          detail: { open: !this.hidden, talking },
+        }),
+      );
+    }
+
+    private close = (restoreFocus: boolean | Event = true) => {
       window.clearTimeout(this.timer);
-      this.toggleAttribute("data-talking", false);
-      document.dispatchEvent(new CustomEvent("dialog:talking", { detail: false }));
+      this.typing = false;
       this.hidden = true;
+      this.setTalking(false);
+      if (restoreFocus !== false && this.returnFocus?.isConnected && !this.returnFocus.hidden)
+        this.returnFocus.focus({ preventScroll: true });
     };
 
-    private advance = () => {
-      if (this.typing) {
-        // Un toque completa la línea
-        window.clearTimeout(this.timer);
-        this.textEl.textContent = this.current();
-        this.finishLine();
-        return;
-      }
-      if (this.index < this.lines.length - 1) {
-        this.index++;
-        this.type();
-      } else {
+    private onKey = (event: KeyboardEvent) => {
+      if (!this.hidden && event.key === "Escape") {
+        event.preventDefault();
         this.close();
       }
     };
 
+    private onReducedMotion = () => {
+      if (this.reduced.matches && this.typing) this.advance();
+    };
+
+    private advance = () => {
+      if (this.typing) {
+        window.clearTimeout(this.timer);
+        this.textEl.textContent = this.current();
+        this.finishLine();
+      } else if (this.index < this.lines.length - 1) {
+        this.index++;
+        this.type();
+      } else this.close();
+    };
+
     private current() {
-      return this.lines[this.index].replace("{name}", this.guestName());
+      return (this.lines[this.index] ?? "").replace("{name}", this.guestName());
     }
 
     private type() {
+      window.clearTimeout(this.timer);
       const text = this.current();
-      const last = this.index === this.lines.length - 1;
-      this.nextBtn.hidden = last;
-      this.confirmEl.hidden = !last;
-
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      this.confirmEl.hidden = true;
+      this.measureEl.textContent = text;
+      this.announcement.textContent = "";
+      this.nextLabel.textContent = "Mostrar texto";
+      if (this.reduced.matches) {
         this.textEl.textContent = text;
         this.finishLine();
         return;
       }
-
       this.typing = true;
-      this.toggleAttribute("data-talking", true);
-      document.dispatchEvent(new CustomEvent("dialog:talking", { detail: true }));
+      this.setTalking(true);
       this.textEl.textContent = "";
       let i = 0;
       const step = () => {
-        i++;
-        this.textEl.textContent = text.slice(0, i);
+        this.textEl.textContent = text.slice(0, ++i);
         const char = text[i - 1];
         if (char && /[\p{L}\p{N}]/u.test(char) && i % 2 === 0) playBlip(1.1);
         if (i >= text.length) {
@@ -296,12 +364,13 @@ const lines = [
 
     private finishLine() {
       this.typing = false;
-      this.toggleAttribute("data-talking", false);
-      document.dispatchEvent(new CustomEvent("dialog:talking", { detail: false }));
+      this.setTalking(false);
+      const last = this.index === this.lines.length - 1;
+      this.nextLabel.textContent = last ? "Cerrar" : "Siguiente";
+      this.confirmEl.hidden = !last;
+      this.announcement.textContent = this.current();
     }
   }
 
-  if (!customElements.get("game-dialog")) {
-    customElements.define("game-dialog", GameDialog);
-  }
+  if (!customElements.get("game-dialog")) customElements.define("game-dialog", GameDialog);
 </script>

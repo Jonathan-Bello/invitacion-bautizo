@@ -46,3 +46,16 @@ Los límites se miden a partir de vértices en pose de reposo para apoyar las pa
 - Pendientes de validación adicional: dispositivos físicos y preferencia de movimiento reducido del sistema. No bloquean la publicación autorizada.
 
 Los recursos de Nostalgia64 se ofrecen para estudio educativo; esa disponibilidad no constituye por sí misma una licencia libre de redistribución. La procedencia está documentada junto a los archivos.
+
+## Revisión del diálogo en main
+
+- Se revisó la web publicada a 390 x 844: llegada a la foto, aterrizaje en misa/comida y espacios libres para textos y botones.
+- Solo el Jinjo azul abre el diálogo mediante un botón accesible; el verde y el naranja se probaron sin abrirlo. Se elimina la activación global con pointerdown para evitar diálogos al hacer scroll.
+- Fondo negro al 90 %, texto blanco en mayúsculas y retrato original de diálogo del Jinjo azul, guardado en public/images/jinjo. Procedencia documentada en esa carpeta.
+- Escritura progresiva y retrato animado únicamente durante la escritura. El Jinjo azul queda en una pose fija al terminar cada frase y vuelve a su comportamiento normal al cerrar el diálogo.
+- Mostrar texto completa la frase; Siguiente avanza; Confirmar aparece al terminar la última frase. Escape cierra y el foco vuelve al botón del azul cuando sigue visible.
+- La caja reserva el espacio del texto completo para evitar saltos al escribir. Probada a 390, 360 y 320 px de ancho; sin desbordamiento en la prueba de 320 x 568.
+- Las animaciones de vuelo originales incluyen una espiral de rescate. Se compensa su desplazamiento dentro del modelo para que la trayectoria HTML controle su posición; así se evita el salto sobre el texto superior durante la entrada. Los clips originales y el único contexto WebGL se conservan.
+- npm run build correcto tras los cambios; 0 errores y 0 warnings en Astro Check. Persisten 2 hints anteriores y el aviso de tamaño de un chunk de Vite.
+- Navegador local: sin errores registrados en consola durante la revisión; retrato con animation-name jinjo-talk mientras escribe y none al terminar; cinco frases y acción final verificadas.
+- Revisión aprobada posteriormente por el propietario para subir a main y publicar. Se conserva el cambio de comida tipo buffet ya existente en main.

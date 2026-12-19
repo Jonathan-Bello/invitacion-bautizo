@@ -72,6 +72,16 @@ const ogImageUrl = new URL(ogImage, Astro.site);
       style="position:fixed;inset:0;pointer-events:none;z-index:25"
       aria-hidden="true"
     ></div>
+    <button
+      type="button"
+      data-jinjo-trigger
+      class="jinjo-trigger"
+      hidden
+      aria-label="Hablar con el Jinjo azul"
+      aria-haspopup="dialog"
+      aria-controls="jinjo-dialog"
+      title="Hablar con el Jinjo azul"
+    ></button>
     <slot name="intro" />
     <main>
       <slot />

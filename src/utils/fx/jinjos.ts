@@ -30,16 +30,49 @@ function character(gltf: GLTF) {
   const center = bounds.getCenter(new Vector3());
   const height = bounds.max.y - bounds.min.y;
   const offset = new Group();
-  offset.position.set(-center.x, -bounds.min.y, -center.z);
+  const restOffset = new Vector3(-center.x, -bounds.min.y, -center.z);
+  offset.position.copy(restOffset);
   offset.add(gltf.scene);
   const normalized = new Group();
   normalized.add(offset);
   normalized.scale.setScalar(1 / height);
   root.add(normalized);
+  const meshes: Mesh[] = [];
+  gltf.scene.traverse((object) => {
+    if (object instanceof Mesh) {
+      meshes.push(object);
+      // Animated source bounds do not include our root-motion compensation.
+      object.frustumCulled = false;
+    }
+  });
+  const poseBounds = new Box3();
+  const vertex = new Vector3();
+  let settling = 0;
   let active: AnimationAction | undefined = idle ? mixer.clipAction(idle) : undefined;
   return {
     root,
     mixer,
+    stabilizeFlight(flying: boolean, dt: number) {
+      settling = flying ? 0.3 : Math.max(0, settling - dt);
+      if (settling === 0) {
+        offset.position.copy(restOffset);
+        return;
+      }
+      // Rescue clips contain an ascending spiral. Keep their skeletal poses,
+      // but let the HTML-based trajectory own the translation of the character.
+      root.updateMatrixWorld(true);
+      poseBounds.makeEmpty();
+      for (const mesh of meshes) {
+        for (let i = 0; i < mesh.geometry.attributes.position.count; i++) {
+          poseBounds.expandByPoint(mesh.getVertexPosition(i, vertex));
+        }
+      }
+      offset.position.set(
+        -(poseBounds.min.x + poseBounds.max.x) / 2,
+        -poseBounds.min.y,
+        -(poseBounds.min.z + poseBounds.max.z) / 2,
+      );
+    },
     play(name: string, once = false, reduced = false) {
       const clip = gltf.animations.find((item) => item.name === name);
       if (!clip) throw new Error(`Missing Jinjo animation: ${name}`);
@@ -51,6 +84,15 @@ function character(gltf: GLTF) {
       if (active) next.crossFadeFrom(active, reduced ? 0 : 0.22, false);
       active = next;
       if (reduced) mixer.update(0);
+    },
+    restPose() {
+      if (!idle) return;
+      mixer.stopAllAction();
+      active = mixer.clipAction(idle);
+      active.reset().setLoop(LoopRepeat, Infinity).play();
+      mixer.update(0);
+      settling = 0;
+      offset.position.copy(restOffset);
     },
     dispose() {
       mixer.stopAllAction();
@@ -81,10 +123,11 @@ function character(gltf: GLTF) {
 export async function mountJinjos(host: HTMLElement, anchor: HTMLElement, hero: HTMLElement) {
   const farewell = document.querySelector<HTMLElement>("[data-jinjo-farewell]");
   const start = hero.querySelector<HTMLElement>("[data-jinjo-start]");
+  const trigger = document.querySelector<HTMLButtonElement>("[data-jinjo-trigger]");
   const destinations = ["mass", "lunch"].map((id) =>
     document.querySelector<HTMLElement>(`[data-jinjo-landing="${id}"]`),
   );
-  if (!farewell || !start || destinations.some((element) => !element)) return null;
+  if (!farewell || !start || !trigger || destinations.some((element) => !element)) return null;
   const loader = new GLTFLoader();
   // N64 source metadata is not the pivot-container convention of Three.js r187.
   loader.register((parser) => ({
@@ -143,6 +186,7 @@ export async function mountJinjos(host: HTMLElement, anchor: HTMLElement, hero: 
   let orangeTime = 0;
   let orangeState: OrangeState = "WAITING";
   let talking = false;
+  let dialogueOpen = false;
   const setState = (companion: (typeof companions)[number], state: CompanionState) => {
     if (companion.state === state) return;
     companion.state = state;
@@ -199,24 +243,27 @@ export async function mountJinjos(host: HTMLElement, anchor: HTMLElement, hero: 
     opened = true;
   };
   const onTalk = (event: Event) => {
-    talking = !!(event as CustomEvent<boolean>).detail;
+    const detail = (event as CustomEvent<{ open: boolean; talking: boolean }>).detail;
+    dialogueOpen = detail.open;
+    talking = detail.talking;
+    const companion = companions[0];
+    if (companion.state !== "HERO_IDLE" && companion.state !== "CARD_IDLE") return;
+    if (talking && !reduced.matches) companion.play("Jinjo Help");
+    else companion.restPose();
   };
-  const onPoke = (event: PointerEvent) => {
-    const companion = companions.find(
-      (item) =>
-        item.root.visible &&
-        (item.state === "HERO_IDLE" || item.state === "CARD_IDLE") &&
-        Math.abs(event.clientX - item.x) < item.size / 2 &&
-        event.clientY > item.y - item.size &&
-        event.clientY < item.y,
-    );
-    if (!companion) return;
+  const onPoke = () => {
+    const companion = companions[0];
+    if (
+      !companion.root.visible ||
+      (companion.state !== "HERO_IDLE" && companion.state !== "CARD_IDLE")
+    )
+      return;
     companion.pokeTime = 0;
-    document.dispatchEvent(new CustomEvent("plumin:poke"));
+    document.dispatchEvent(new CustomEvent("jinjo:interact", { detail: { color: "blue" } }));
   };
   document.addEventListener("invitation:open", onOpen);
-  document.addEventListener("dialog:talking", onTalk);
-  window.addEventListener("pointerdown", onPoke, { passive: true });
+  document.addEventListener("jinjo:dialog", onTalk);
+  trigger.addEventListener("click", onPoke);
   window.addEventListener("resize", resize, { passive: true });
   const smooth = (value: number) => value * value * (3 - 2 * value);
   const loop = createLoop(host, (_time, dt) => {
@@ -272,13 +319,17 @@ export async function mountJinjos(host: HTMLElement, anchor: HTMLElement, hero: 
             : 0;
         const sourceY = companion.sourceY - window.scrollY;
         const controlX = homeX + (index === 0 ? -90 : 90);
-        const controlY = homeY - 40;
+        // Keep the animated head below the introductory text on narrow screens.
+        const controlY = homeY + 12;
         companion.x =
           (1 - ease) ** 2 * companion.sourceX +
           2 * (1 - ease) * ease * controlX +
           ease ** 2 * homeX;
         companion.y =
-          (1 - ease) ** 2 * sourceY + 2 * (1 - ease) * ease * controlY + ease ** 2 * homeY;
+          (1 - ease) ** 2 * sourceY +
+          2 * (1 - ease) * ease * controlY +
+          ease ** 2 * homeY +
+          Math.sin(u * Math.PI) * companion.size * 0.65;
         if (companion.elapsed >= 1.5 && companion.state === "HERO_FLYING")
           setState(companion, "HERO_LANDING");
         if (reduced.matches || companion.elapsed >= 3.8) {
@@ -323,16 +374,28 @@ export async function mountJinjos(host: HTMLElement, anchor: HTMLElement, hero: 
         companion.y - companion.size < H;
       if (companion.root.visible) {
         if (!reduced.matches) {
-          companion.mixer.update(dt);
+          const reading =
+            index === 0 &&
+            dialogueOpen &&
+            (companion.state === "CARD_IDLE" || companion.state === "HERO_IDLE");
+          if (!reading || talking) companion.mixer.update(dt);
           companion.pokeTime += dt;
-          if (companion.pokeTime < 0.4)
+          if (!reading && companion.pokeTime < 0.4)
             companion.y -= Math.sin((companion.pokeTime / 0.4) * Math.PI) * 18;
-          if (talking) companion.y -= Math.abs(Math.sin(_time * 8)) * 2;
-          if (companion.state === "CARD_IDLE" || companion.state === "HERO_IDLE") {
+          if (index === 0 && dialogueOpen && talking)
+            companion.y -= Math.abs(Math.sin(_time * 8)) * 2;
+          if (!reading && (companion.state === "CARD_IDLE" || companion.state === "HERO_IDLE")) {
             companion.idleTime += dt;
             companion.play(companion.idleTime % 8 < 2 ? "Jinjo Help" : "Jinjo Idle");
           }
         } else companion.play("Jinjo Idle", false, true);
+        companion.stabilizeFlight(
+          companion.state === "HERO_FLYING" ||
+            companion.state === "HERO_LANDING" ||
+            companion.state === "FLYING" ||
+            companion.state === "LANDING",
+          dt,
+        );
         place(companion.root, companion.x, companion.y, companion.size);
         companion.root.rotation.set(0, reduced.matches ? 0 : turn, 0);
       } else if (
@@ -342,7 +405,15 @@ export async function mountJinjos(host: HTMLElement, anchor: HTMLElement, hero: 
         companion.state === "HERO_LANDING"
       ) {
         if (!reduced.matches) companion.mixer.update(dt);
+        companion.stabilizeFlight(true, dt);
       }
+    }
+    const speaker = companions[0];
+    trigger.hidden =
+      !speaker.root.visible || (speaker.state !== "HERO_IDLE" && speaker.state !== "CARD_IDLE");
+    if (!trigger.hidden) {
+      trigger.style.width = trigger.style.height = `${speaker.size}px`;
+      trigger.style.transform = `translate(${speaker.x - speaker.size / 2}px, ${speaker.y - speaker.size}px)`;
     }
     const end = farewell.getBoundingClientRect();
     orange.root.visible = opened && end.bottom > 0 && end.top < H;
@@ -369,9 +440,10 @@ export async function mountJinjos(host: HTMLElement, anchor: HTMLElement, hero: 
     loop.dispose();
     observer.disconnect();
     document.removeEventListener("invitation:open", onOpen);
-    document.removeEventListener("dialog:talking", onTalk);
+    document.removeEventListener("jinjo:dialog", onTalk);
     document.removeEventListener("astro:before-swap", dispose);
-    window.removeEventListener("pointerdown", onPoke);
+    trigger.removeEventListener("click", onPoke);
+    trigger.hidden = true;
     window.removeEventListener("resize", resize);
     [blue, green, orange].forEach((model) => model.dispose());
     stage.dispose();

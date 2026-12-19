@@ -169,6 +169,28 @@ reveal-item[data-visible] {
   white-space: nowrap;
 }
 
+/* El único personaje interactivo: un botón accesible sobre el Jinjo azul. */
+.jinjo-trigger {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 26;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.jinjo-trigger[hidden] {
+  display: none;
+}
+
+.jinjo-trigger:focus-visible {
+  outline: 2px solid var(--color-accent-700);
+  outline-offset: 3px;
+}
+
 /* Canvas de los efectos Three.js */
 .sky-3d,
 .dove-3d,
