@@ -9,7 +9,7 @@ export type GuestInfo = {
 
 export function getWhatsappUrl(guest?: GuestInfo) {
   const message = guest
-    ? `Hola, somos ${guest.name}. Confirmamos nuestra asistencia al bautizo y primer cumpleaños de ${BABY.firstName} ${BABY.secondName} Iremos ___ personas.`
+    ? `Hola, somos ${guest.name}. Confirmamos nuestra asistencia al bautizo y primer cumpleaños de ${BABY.firstName} ${BABY.secondName}. Iremos ___ personas.`
     : `Hola, confirmo mi asistencia al bautizo y primer cumpleaños de ${BABY.firstName} ${BABY.secondName}. Iremos ___ personas.`;
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
