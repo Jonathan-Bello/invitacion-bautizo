@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+/* Tokens primitivos (design-system.md §2) */
+@theme {
+  --color-neutral-50: #faf7f2;
+  --color-neutral-100: #f3eee6;
+  --color-neutral-200: #e6ded3;
+  --color-neutral-300: #d2c7b9;
+  --color-neutral-400: #a89c8d;
+  --color-neutral-500: #857a6c;
+  --color-neutral-600: #6b6155;
+  --color-neutral-700: #544c43;
+  --color-neutral-800: #3a342e;
+  --color-neutral-900: #26211d;
+  --color-neutral-950: #1a1613;
+
+  --color-accent-50: #f1f9ff;
+  --color-accent-100: #e1f2fd;
+  --color-accent-200: #c9e5f8;
+  --color-accent-300: #a7d0f0;
+  --color-accent-400: #86b2e3;
+  --color-accent-500: #6590d0;
+  --color-accent-600: #4a72b6;
+  --color-accent-700: #365598;
+  --color-accent-800: #283f79;
+  --color-accent-900: #1d2e5d;
+  --color-accent-950: #131e3f;
+
+  --color-gold-200: #eadfc4;
+  --color-gold-300: #d9c595;
+  --color-gold-400: #c4a86a;
+  --color-gold-500: #a88a4b;
+
+  --color-state-success: #3f7a55;
+  --color-state-error: #a33a2e;
+  --color-state-warning: #9a6a12;
+
+  /* Radios: familia "amable" */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+
+  /* Sombras con tinte del cielo, nunca negras */
+  --shadow-sm: 0 1px 2px rgb(29 46 93 / 0.06);
+  --shadow-md: 0 4px 12px rgb(29 46 93 / 0.08);
+  --shadow-lg: 0 12px 32px rgb(29 46 93 / 0.1);
+  --shadow-xl: 0 24px 48px rgb(29 46 93 / 0.12);
+  --shadow-2xl: 0 40px 80px rgb(29 46 93 / 0.16);
+
+  /* Movimiento (§8) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Tokens semánticos y fuentes */
+@theme inline {
+  --color-bg: var(--color-neutral-50);
+  --color-surface: var(--color-neutral-100);
+  --color-sky: var(--color-accent-100);
+  --color-night: var(--color-accent-900);
+  --color-footer: var(--color-accent-950);
+  --color-ink: var(--color-neutral-900);
+  --color-muted: var(--color-neutral-600);
+  --color-border-soft: var(--color-neutral-300);
+  --color-border-strong: var(--color-neutral-500);
+  --color-accent: var(--color-accent-700);
+  --color-accent-hover: var(--color-accent-800);
+  --color-accent-pressed: var(--color-accent-900);
+  --color-on-accent: var(--color-neutral-50);
+  --color-focus: var(--color-accent-600);
+  --color-art-gold: var(--color-gold-400);
+
+  --font-display: var(--font-cormorant), serif;
+  --font-title: var(--font-poppins), sans-serif;
+  --font-sans: var(--font-manrope), sans-serif;
+}
+
+:root {
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+  --duration-reveal: 700ms;
+  --duration-signature: 1800ms;
+  --stagger: 70ms;
+  --distance: 16px;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-neutral-50);
+    color: var(--color-neutral-900);
+    font-family: var(--font-manrope), sans-serif;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* El sobre bloquea el scroll hasta abrirse */
+  html[data-invitation="closed"] {
+    overflow: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-600);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* Revelado al hacer scroll (ui/Reveal.astro) */
+reveal-item {
+  display: block;
+  opacity: 0;
+  transform: translateY(var(--distance));
+  transition:
+    opacity var(--duration-reveal) var(--ease-out),
+    transform var(--duration-reveal) var(--ease-out);
+  transition-delay: calc(var(--delay, 0) * var(--stagger));
+}
+
+reveal-item[data-variant="zoom"] {
+  transform: scale(0.88);
+}
+
+reveal-item[data-variant="left"] {
+  transform: translateX(calc(var(--distance) * -2));
+}
+
+reveal-item[data-variant="right"] {
+  transform: translateX(calc(var(--distance) * 2));
+}
+
+reveal-item[data-visible] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  reveal-item,
+  reveal-item[data-variant] {
+    transform: none;
+    transition: opacity 200ms linear;
+    transition-delay: 0s;
+  }
+}
+
+/* Sin JS el contenido se ve completo */
+@media (scripting: none) {
+  reveal-item,
+  reveal-item[data-variant] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

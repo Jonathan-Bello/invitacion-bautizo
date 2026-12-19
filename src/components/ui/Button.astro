@@ -1,0 +1,54 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends Omit<HTMLAttributes<"a">, "class"> {
+  variant?: "primary" | "secondary" | "tertiary";
+  size?: "sm" | "md" | "lg";
+  full?: boolean;
+  href?: string;
+  class?: string;
+}
+
+const {
+  variant = "primary",
+  size = "md",
+  full = false,
+  href,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const variantClass = {
+  primary:
+    "bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-pressed active:scale-[0.97]",
+  secondary:
+    "border border-accent text-accent hover:bg-accent-100 active:bg-accent-200 active:scale-[0.97]",
+  tertiary: "text-accent underline underline-offset-4 hover:text-accent-hover",
+}[variant];
+
+const sizeClass = {
+  sm: "min-h-11 px-4 text-sm",
+  md: "min-h-11 px-6 text-base",
+  lg: "min-h-13 px-8 text-base",
+}[size];
+
+const classes = [
+  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition duration-150 ease-out motion-reduce:active:scale-100",
+  variantClass,
+  sizeClass,
+  full && "w-full",
+  className,
+];
+---
+
+{href ? (
+  <a href={href} class:list={classes} {...rest}>
+    <slot name="icon" />
+    <slot />
+  </a>
+) : (
+  <button type="button" class:list={classes} {...(rest as HTMLAttributes<"button">)}>
+    <slot name="icon" />
+    <slot />
+  </button>
+)}

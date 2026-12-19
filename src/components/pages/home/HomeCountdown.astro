@@ -1,0 +1,122 @@
+---
+import { COUNTDOWN_TARGET } from "@data/event";
+import Reveal from "@components/ui/Reveal.astro";
+import ArtSparkle from "@components/icons/ArtSparkle.astro";
+
+const units = [
+  { key: "days", label: "Días" },
+  { key: "hours", label: "Horas" },
+  { key: "minutes", label: "Min" },
+  { key: "seconds", label: "Seg" },
+];
+---
+
+<section
+  id="cuenta-regresiva"
+  class="relative overflow-hidden bg-night px-5 py-16 text-neutral-50 md:py-24"
+>
+  <ArtSparkle class="absolute left-[10%] top-10 size-3 opacity-70" />
+  <ArtSparkle class="absolute right-[12%] top-24 size-4 opacity-70" />
+  <ArtSparkle class="absolute bottom-10 left-[22%] size-3 opacity-70" />
+
+  <div class="mx-auto flex max-w-xl flex-col items-center gap-8 text-center">
+    <Reveal>
+      <p class="text-xs font-semibold uppercase leading-[1.4] tracking-[0.08em] text-accent-200">
+        Falta muy poco
+      </p>
+    </Reveal>
+    <Reveal delay={1} class="w-full">
+      <countdown-timer data-target={COUNTDOWN_TARGET} class="block">
+        <p class="visually-hidden" data-summary>
+          Cuenta regresiva al bautizo.
+        </p>
+        <div class="grid grid-cols-4 gap-2" aria-hidden="true">
+          {units.map((unit) => (
+            <div class="flex flex-col items-center gap-1">
+              <span
+                data-unit={unit.key}
+                class="font-title text-[44px] font-semibold leading-none tracking-[-0.02em] tabular-nums md:text-[64px]"
+              >
+                --
+              </span>
+              <span class="text-xs font-semibold uppercase leading-[1.4] tracking-[0.08em] text-accent-200">
+                {unit.label}
+              </span>
+            </div>
+          ))}
+        </div>
+        <p class="hidden font-display text-[34px] font-medium italic leading-[1.2]" data-done></p>
+      </countdown-timer>
+    </Reveal>
+    <Reveal delay={2}>
+      <p class="text-base leading-[1.5] text-accent-200">Sábado 9 de enero de 2027 · 11:00 h</p>
+    </Reveal>
+  </div>
+</section>
+
+<script>
+  class CountdownTimer extends HTMLElement {
+    private timer?: number;
+    private target = 0;
+
+    connectedCallback() {
+      this.target = new Date(this.dataset.target ?? "").getTime();
+      this.tick();
+      this.timer = window.setInterval(this.tick, 1000);
+    }
+
+    disconnectedCallback() {
+      window.clearInterval(this.timer);
+    }
+
+    private set(unit: string, value: number) {
+      const el = this.querySelector<HTMLElement>(`[data-unit="${unit}"]`);
+      if (!el) return;
+      const text = String(value).padStart(2, "0");
+      if (el.textContent === text) return;
+      el.textContent = text;
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        el.animate(
+          [
+            { transform: "translateY(40%)", opacity: 0 },
+            { transform: "none", opacity: 1 },
+          ],
+          { duration: 400, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        );
+      }
+    }
+
+    private tick = () => {
+      const diff = this.target - Date.now();
+      const grid = this.querySelector<HTMLElement>(".grid");
+      const done = this.querySelector<HTMLElement>("[data-done]");
+      const summary = this.querySelector<HTMLElement>("[data-summary]");
+
+      if (Number.isNaN(this.target)) return;
+
+      if (diff <= 0) {
+        // Pasada la hora de la misa
+        const sameDay = Date.now() - this.target < 1000 * 60 * 60 * 14;
+        grid?.classList.add("hidden");
+        done?.classList.remove("hidden");
+        if (done) done.textContent = sameDay ? "¡Hoy es el día!" : "¡Gracias por acompañarnos!";
+        if (summary) summary.textContent = done?.textContent ?? "";
+        window.clearInterval(this.timer);
+        return;
+      }
+
+      const total = Math.floor(diff / 1000);
+      const days = Math.floor(total / 86400);
+      this.set("days", days);
+      this.set("hours", Math.floor((total % 86400) / 3600));
+      this.set("minutes", Math.floor((total % 3600) / 60));
+      this.set("seconds", total % 60);
+      if (summary)
+        summary.textContent = `Faltan ${days} ${days === 1 ? "día" : "días"} para el bautizo.`;
+    };
+  }
+
+  if (!customElements.get("countdown-timer")) {
+    customElements.define("countdown-timer", CountdownTimer);
+  }
+</script>

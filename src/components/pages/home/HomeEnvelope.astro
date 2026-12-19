@@ -1,0 +1,345 @@
+---
+import { BABY, MUSIC_SRC } from "@data/event";
+import ArtCloud from "@components/icons/ArtCloud.astro";
+import ArtSeal from "@components/icons/ArtSeal.astro";
+import Button from "@components/ui/Button.astro";
+
+interface Props {
+  guestName?: string;
+}
+
+const { guestName } = Astro.props;
+---
+
+<invitation-envelope
+  data-state="closed"
+  data-music={MUSIC_SRC}
+  role="dialog"
+  aria-modal="true"
+  aria-label="Invitación al bautizo de Carlos Fermín"
+  class="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-linear-to-b from-accent-200 via-accent-100 to-bg px-5"
+>
+  <ArtCloud class="cloud absolute -left-10 top-[12%] w-56 text-neutral-50/80" />
+  <ArtCloud class="cloud absolute -right-16 bottom-[10%] w-64 text-neutral-50/70" />
+
+  <div class="stage relative flex w-full max-w-sm flex-col items-center gap-8 text-center">
+    <div class="intro flex flex-col items-center gap-2">
+      <p class="text-xs font-semibold uppercase leading-[1.4] tracking-[0.08em] text-accent-800">
+        Estás invitado
+      </p>
+      <p data-guest-name class="font-display text-[28px] font-medium italic leading-[1.3] text-ink">
+        {guestName ?? "Familia y amigos"}
+      </p>
+    </div>
+
+    <div class="scene" aria-hidden="true">
+      <div class="env-back"></div>
+      <div class="env-card">
+        <p class="text-[10px] font-semibold uppercase leading-[1.4] tracking-[0.08em] text-muted">
+          Bautizo
+        </p>
+        <p class="font-display text-[34px] font-medium leading-none text-ink">{BABY.firstName}</p>
+        <p class="font-display text-[34px] font-medium leading-none text-ink">{BABY.secondName}</p>
+        <p class="mt-1 text-[10px] font-semibold uppercase leading-[1.4] tracking-[0.08em] text-accent-700">
+          9 · 01 · 2027
+        </p>
+      </div>
+      <div class="env-pocket env-left"></div>
+      <div class="env-pocket env-right"></div>
+      <div class="env-pocket env-bottom"></div>
+      <div class="env-flap"></div>
+      <button type="button" data-seal tabindex="-1" class="env-seal" aria-label="Abrir invitación">
+        <ArtSeal class="size-full" />
+      </button>
+    </div>
+
+    <div class="actions flex flex-col items-center gap-3">
+      <Button size="lg" data-open>
+        Abrir invitación
+      </Button>
+      <button
+        type="button"
+        data-skip
+        class="skip min-h-11 px-3 text-sm font-semibold text-accent-700 underline underline-offset-4"
+      >
+        Saltar animación
+      </button>
+    </div>
+  </div>
+</invitation-envelope>
+
+<noscript>
+  <style>
+    invitation-envelope {
+      display: none !important;
+    }
+    html[data-invitation] {
+      overflow: auto !important;
+    }
+  </style>
+</noscript>
+
+<style>
+  invitation-envelope {
+    transition: opacity 600ms var(--ease-in-out);
+  }
+
+  .scene {
+    position: relative;
+    width: min(320px, 80vw);
+    aspect-ratio: 3 / 2;
+    perspective: 1000px;
+  }
+
+  .scene > * {
+    position: absolute;
+  }
+
+  .env-back {
+    inset: 0;
+    border-radius: 12px;
+    background: var(--color-accent-300);
+    box-shadow: var(--shadow-xl);
+  }
+
+  .env-card {
+    z-index: 2;
+    inset: 8% 6% 6%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border-radius: 6px;
+    background: var(--color-neutral-50);
+    box-shadow: var(--shadow-md);
+    outline: 1px solid var(--color-gold-300);
+    outline-offset: -6px;
+    transition: transform 700ms var(--ease-out);
+  }
+
+  .env-pocket {
+    z-index: 3;
+    inset: 0;
+    border-radius: 12px;
+  }
+
+  .env-left {
+    background: var(--color-accent-200);
+    clip-path: polygon(0 0, 52% 56%, 0 100%);
+  }
+
+  .env-right {
+    background: var(--color-accent-200);
+    clip-path: polygon(100% 0, 48% 56%, 100% 100%);
+  }
+
+  .env-bottom {
+    background: var(--color-accent-100);
+    clip-path: polygon(0 100%, 50% 46%, 100% 100%);
+  }
+
+  .env-flap {
+    z-index: 5;
+    inset: 0 0 auto 0;
+    height: 62%;
+    background: var(--color-accent-400);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+  }
+
+  .env-seal {
+    z-index: 6;
+    left: 50%;
+    top: 62%;
+    width: 60px;
+    height: 60px;
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    cursor: pointer;
+    filter: drop-shadow(0 4px 6px rgb(24 37 56 / 0.25));
+    animation: seal-pulse 1200ms var(--ease-in-out) 600ms 3;
+  }
+
+  .skip {
+    visibility: hidden;
+  }
+
+  .cloud {
+    animation: cloud-sway 14s var(--ease-in-out) infinite alternate;
+  }
+
+  /* Secuencia de apertura (design-system.md §8) */
+  invitation-envelope[data-state="opening"] .skip {
+    visibility: visible;
+  }
+
+  invitation-envelope[data-state="opening"] .env-seal {
+    animation: seal-drop 300ms var(--ease-in) forwards;
+  }
+
+  invitation-envelope[data-state="opening"] .env-flap {
+    animation: flap-open 600ms var(--ease-back) 200ms forwards;
+  }
+
+  invitation-envelope[data-state="opening"] .env-card {
+    transform: translateY(-62%);
+    transition-delay: 700ms;
+  }
+
+  invitation-envelope[data-state="opening"] .scene {
+    animation: scene-leave 600ms var(--ease-in) 1200ms forwards;
+  }
+
+  invitation-envelope[data-state="opening"] .intro,
+  invitation-envelope[data-state="opening"] .actions {
+    opacity: 0;
+    transition: opacity 300ms var(--ease-in);
+  }
+
+  invitation-envelope[data-state="opening"] .skip {
+    opacity: 0.9;
+  }
+
+  invitation-envelope[data-fading] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @keyframes seal-pulse {
+    0%,
+    100% {
+      transform: translate(-50%, -50%) scale(1);
+    }
+    50% {
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+  }
+
+  @keyframes seal-drop {
+    to {
+      transform: translate(-50%, 18px) scale(0.9);
+      opacity: 0;
+    }
+  }
+
+  @keyframes flap-open {
+    0% {
+      transform: rotateX(0);
+      z-index: 5;
+    }
+    49% {
+      z-index: 5;
+    }
+    50% {
+      z-index: 1;
+    }
+    100% {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+  }
+
+  @keyframes scene-leave {
+    to {
+      transform: translateY(40px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes cloud-sway {
+    from {
+      transform: translateX(-10px);
+    }
+    to {
+      transform: translateX(10px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .env-seal,
+    .cloud {
+      animation: none;
+    }
+
+    invitation-envelope[data-state="opening"] .env-flap,
+    invitation-envelope[data-state="opening"] .env-seal,
+    invitation-envelope[data-state="opening"] .scene {
+      animation: none;
+    }
+
+    invitation-envelope {
+      transition-duration: 300ms;
+    }
+  }
+</style>
+
+<script>
+  import { playSfx } from "@utils/sound";
+
+  class InvitationEnvelope extends HTMLElement {
+    private timers: number[] = [];
+
+    connectedCallback() {
+      const root = document.documentElement;
+      root.dataset.invitation = "closed";
+      history.scrollRestoration = "manual";
+      window.scrollTo(0, 0);
+      document.querySelector("main")?.setAttribute("inert", "");
+
+      this.querySelector("[data-open]")?.addEventListener("click", this.open);
+      this.querySelector("[data-seal]")?.addEventListener("click", this.open);
+      this.querySelector("[data-skip]")?.addEventListener("click", this.skip);
+    }
+
+    disconnectedCallback() {
+      this.timers.forEach((timer) => window.clearTimeout(timer));
+      document.documentElement.removeAttribute("data-invitation");
+    }
+
+    private later(fn: () => void, ms: number) {
+      this.timers.push(window.setTimeout(fn, ms));
+    }
+
+    private open = () => {
+      if (this.dataset.state !== "closed") return;
+      // El gesto del usuario permite que el audio arranque
+      document.dispatchEvent(new CustomEvent("invitation:open"));
+      playSfx("open");
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        this.finish();
+        return;
+      }
+
+      this.dataset.state = "opening";
+      // Al empezar a desvanecerse el sobre, arranca la animación de la portada
+      this.later(() => this.reveal(), 1200);
+      this.later(() => this.finish(), 1800);
+    };
+
+    private skip = () => this.finish();
+
+    private reveal() {
+      document.documentElement.dataset.invitation = "open";
+      document.querySelector("main")?.removeAttribute("inert");
+      this.toggleAttribute("data-fading", true);
+    }
+
+    private finish() {
+      this.timers.forEach((timer) => window.clearTimeout(timer));
+      this.timers = [];
+      this.dataset.state = "open";
+      this.reveal();
+      this.later(() => {
+        this.hidden = true;
+        this.style.display = "none";
+        document.getElementById("inicio")?.focus({ preventScroll: true });
+      }, 600);
+    }
+  }
+
+  if (!customElements.get("invitation-envelope")) {
+    customElements.define("invitation-envelope", InvitationEnvelope);
+  }
+</script>

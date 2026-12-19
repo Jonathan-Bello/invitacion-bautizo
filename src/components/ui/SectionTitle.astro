@@ -1,0 +1,28 @@
+---
+interface Props {
+  label?: string;
+  title: string;
+  tone?: "light" | "dark";
+  class?: string;
+}
+
+const { label, title, tone = "light", class: className } = Astro.props;
+const labelClass = tone === "dark" ? "text-accent-200" : "text-muted";
+const titleClass = tone === "dark" ? "text-neutral-50" : "text-ink";
+---
+
+<div class:list={["flex flex-col items-center gap-3 text-center", className]}>
+  {label && (
+    <p class:list={["text-xs font-semibold uppercase leading-[1.4] tracking-[0.08em]", labelClass]}>
+      {label}
+    </p>
+  )}
+  <h2
+    class:list={[
+      "font-title text-[28px] font-semibold leading-[1.2] tracking-[-0.01em] md:text-[40px]",
+      titleClass,
+    ]}
+  >
+    {title}
+  </h2>
+</div>

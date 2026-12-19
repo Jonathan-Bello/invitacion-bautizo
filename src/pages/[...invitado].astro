@@ -1,0 +1,36 @@
+---
+import type { GetStaticPaths } from "astro";
+import { BABY } from "@data/event";
+import { GUESTS } from "@data/guests";
+import Layout from "@layouts/Layout.astro";
+import HomeEnvelope from "@components/pages/home/HomeEnvelope.astro";
+import HomeHero from "@components/pages/home/HomeHero.astro";
+import HomeMessage from "@components/pages/home/HomeMessage.astro";
+import HomeCountdown from "@components/pages/home/HomeCountdown.astro";
+import HomeFamily from "@components/pages/home/HomeFamily.astro";
+import HomeEvents from "@components/pages/home/HomeEvents.astro";
+import HomeDetails from "@components/pages/home/HomeDetails.astro";
+import HomeRsvp from "@components/pages/home/HomeRsvp.astro";
+
+// "/" es la invitación general; "/<slug>" es la personalizada de cada familia
+export const getStaticPaths = (() => [
+  { params: { invitado: undefined } },
+  ...GUESTS.map((guest) => ({ params: { invitado: guest.slug }, props: { guest } })),
+]) satisfies GetStaticPaths;
+
+const { guest } = Astro.props;
+const description = guest
+  ? `${guest.name}, los invitamos al bautizo y primer cumpleaños de ${BABY.firstName} ${BABY.secondName}. Sábado 9 de enero de 2027, Teziutlán, Puebla.`
+  : undefined;
+---
+
+<Layout description={description}>
+  <HomeEnvelope slot="intro" guestName={guest?.name} />
+  <HomeHero />
+  <HomeMessage />
+  <HomeCountdown />
+  <HomeFamily />
+  <HomeEvents />
+  <HomeDetails />
+  <HomeRsvp guest={guest} />
+</Layout>

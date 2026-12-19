@@ -1,0 +1,46 @@
+---
+// Revela su contenido al entrar en pantalla. `delay` multiplica el stagger (70 ms).
+interface Props {
+  delay?: number;
+  variant?: "rise" | "zoom" | "left" | "right";
+  class?: string;
+  "aria-hidden"?: "true";
+}
+
+const { delay = 0, variant = "rise", class: className, ...rest } = Astro.props;
+---
+
+<reveal-item style={`--delay:${delay}`} data-variant={variant} class={className} {...rest}>
+  <slot />
+</reveal-item>
+
+<script>
+  class RevealItem extends HTMLElement {
+    private observer?: IntersectionObserver;
+
+    connectedCallback() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        this.dataset.visible = "";
+        return;
+      }
+      this.observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            this.dataset.visible = "";
+            this.observer?.disconnect();
+          }
+        },
+        { threshold: 0.15, rootMargin: "0px 0px -8% 0px" },
+      );
+      this.observer.observe(this);
+    }
+
+    disconnectedCallback() {
+      this.observer?.disconnect();
+    }
+  }
+
+  if (!customElements.get("reveal-item")) {
+    customElements.define("reveal-item", RevealItem);
+  }
+</script>

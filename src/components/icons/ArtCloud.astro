@@ -1,0 +1,16 @@
+---
+// Nube plana; el color viene de `currentColor`
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg viewBox="0 0 240 90" aria-hidden="true" fill="currentColor" class={className ?? "w-60"}>
+  <circle cx="58" cy="58" r="26"></circle>
+  <circle cx="98" cy="40" r="34"></circle>
+  <circle cx="148" cy="46" r="30"></circle>
+  <circle cx="190" cy="60" r="22"></circle>
+  <rect x="34" y="58" width="178" height="24" rx="12"></rect>
+</svg>

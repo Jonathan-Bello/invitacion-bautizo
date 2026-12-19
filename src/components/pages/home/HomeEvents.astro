@@ -1,0 +1,29 @@
+---
+import { EVENTS } from "@data/event";
+import Button from "@components/ui/Button.astro";
+import EventCard from "@components/ui/EventCard.astro";
+import Reveal from "@components/ui/Reveal.astro";
+import SectionTitle from "@components/ui/SectionTitle.astro";
+import CalendarDaysIcon from "@components/icons/CalendarDaysIcon.astro";
+---
+
+<section id="itinerario" class="bg-sky px-5 py-16 md:py-32">
+  <div class="mx-auto flex max-w-4xl flex-col items-center gap-10">
+    <Reveal>
+      <SectionTitle label="Sábado 9 de enero" title="Ceremonia y comida" />
+    </Reveal>
+    <div class="grid w-full gap-6 md:grid-cols-2">
+      {EVENTS.map((event, i) => (
+        <Reveal delay={i + 1} class="h-full">
+          <EventCard event={event} />
+        </Reveal>
+      ))}
+    </div>
+    <Reveal delay={3}>
+      <Button variant="tertiary" href="/bautizo-carlos.ics" download="bautizo-carlos.ics">
+        <CalendarDaysIcon slot="icon" class="size-5" />
+        Agregar al calendario
+      </Button>
+    </Reveal>
+  </div>
+</section>

@@ -1,0 +1,17 @@
+---
+import Layout from "@layouts/Layout.astro";
+import Button from "@components/ui/Button.astro";
+---
+
+<Layout title="Página no encontrada">
+  <section class="flex min-h-[60vh] flex-col items-center justify-center gap-4 bg-sky px-5 py-24 text-center">
+    <p class="font-title text-[56px] font-semibold leading-none text-accent-700">404</p>
+    <h1 class="font-display text-[34px] font-medium italic leading-[1.2] text-ink">
+      Esta página no existe
+    </h1>
+    <p class="max-w-sm text-base leading-[1.5] text-muted">
+      Revisa que el enlace de tu invitación esté completo. Si el problema sigue, escríbenos.
+    </p>
+    <Button href="/">Ir a la invitación</Button>
+  </section>
+</Layout>

@@ -1,0 +1,31 @@
+---
+import { DRESS_CODE } from "@data/event";
+import InfoItem from "@components/ui/InfoItem.astro";
+import Reveal from "@components/ui/Reveal.astro";
+import SectionTitle from "@components/ui/SectionTitle.astro";
+import GiftIcon from "@components/icons/GiftIcon.astro";
+import SparklesIcon from "@components/icons/SparklesIcon.astro";
+---
+
+<section id="detalles" class="bg-bg px-5 py-16 md:py-32">
+  <div class="mx-auto flex max-w-3xl flex-col items-center gap-10">
+    <Reveal>
+      <SectionTitle label="Para que lo tengas presente" title="Detalles" />
+    </Reveal>
+    <div class="grid w-full gap-8 md:grid-cols-2">
+      <Reveal delay={1}>
+        <InfoItem title="Vestimenta">
+          <SparklesIcon slot="icon" class="size-6" />
+          {DRESS_CODE}.
+        </InfoItem>
+      </Reveal>
+      <Reveal delay={2}>
+        <InfoItem title="Regalos">
+          <GiftIcon slot="icon" class="size-6" />
+          Tu compañía es lo más importante. Si deseas tener un detalle, lo recibiremos con mucho
+          cariño.
+        </InfoItem>
+      </Reveal>
+    </div>
+  </div>
+</section>

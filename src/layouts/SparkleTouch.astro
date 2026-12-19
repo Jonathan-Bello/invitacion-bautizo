@@ -1,0 +1,60 @@
+<!-- Destellos dorados al tocar la pantalla (se omite con movimiento reducido) -->
+<script>
+  import { playSfx } from "@utils/sound";
+
+  const STAR = "M12 0c.6 5.5 2 9.6 5 12-3 2.4-4.4 6.5-5 12-.6-5.5-2-9.6-5-12 3-2.4 4.4-6.5 5-12z";
+
+  function burst(x: number, y: number) {
+    for (let i = 0; i < 7; i++) {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      el.setAttribute("viewBox", "0 0 24 24");
+      el.innerHTML = `<path d="${STAR}" fill="var(--color-gold-400)"/>`;
+      const size = 8 + Math.random() * 10;
+      Object.assign(el.style, {
+        position: "fixed",
+        left: `${x - size / 2}px`,
+        top: `${y - size / 2}px`,
+        width: `${size}px`,
+        height: `${size}px`,
+        pointerEvents: "none",
+        zIndex: "90",
+      });
+      document.body.append(el);
+      const a = (Math.PI * 2 * i) / 7 + Math.random() * 0.6;
+      const d = 28 + Math.random() * 34;
+      el.animate(
+        [
+          { transform: "translate(0,0) scale(0.4) rotate(0)", opacity: 1 },
+          {
+            transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d - 10}px) scale(1) rotate(90deg)`,
+            opacity: 0,
+          },
+        ],
+        { duration: 650 + Math.random() * 250, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+      ).finished.then(() => el.remove());
+    }
+  }
+
+  if (!window.__sparkleTouch) {
+    window.__sparkleTouch = true;
+    let last = 0;
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const now = Date.now();
+        if (now - last < 350) return;
+        last = now;
+        burst(e.clientX, e.clientY);
+        if (Math.random() < 0.3) playSfx("sparkle");
+      },
+      { passive: true },
+    );
+  }
+
+  declare global {
+    interface Window {
+      __sparkleTouch?: boolean;
+    }
+  }
+</script>

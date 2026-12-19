@@ -1,0 +1,41 @@
+---
+import { GODPARENTS, PARENTS } from "@data/event";
+import ArchPhoto from "@components/ui/ArchPhoto.astro";
+import Reveal from "@components/ui/Reveal.astro";
+import SectionTitle from "@components/ui/SectionTitle.astro";
+
+const groups = [
+  { label: "Sus papás", names: PARENTS },
+  { label: "Sus padrinos", names: GODPARENTS },
+];
+---
+
+<section id="familia" class="bg-surface px-5 py-16 md:py-32">
+  <div class="mx-auto flex max-w-4xl flex-col items-center gap-12">
+    <Reveal>
+      <SectionTitle label="Con amor" title="Su familia" />
+    </Reveal>
+    <Reveal delay={1}>
+      <ArchPhoto
+        placeholder="[pendiente: foto de los papás con Carlos, vertical 4:5]"
+        class="w-56 md:w-64"
+      />
+    </Reveal>
+    <div class="grid w-full gap-10 md:grid-cols-2 md:gap-16">
+      {groups.map((group, i) => (
+        <Reveal delay={i + 2} class="text-center">
+          <h3 class="text-xs font-semibold uppercase leading-[1.4] tracking-[0.08em] text-muted">
+            {group.label}
+          </h3>
+          <ul class="mt-4 flex flex-col gap-2">
+            {group.names.map((name) => (
+              <li class="font-display text-[24px] font-medium italic leading-[1.3] text-ink md:text-[28px]">
+                {name}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+      ))}
+    </div>
+  </div>
+</section>

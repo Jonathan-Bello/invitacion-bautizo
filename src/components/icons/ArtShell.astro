@@ -1,0 +1,25 @@
+---
+// Concha bautismal
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg viewBox="0 0 64 56" aria-hidden="true" fill="none" class={className ?? "w-14"}>
+  <path
+    d="M32 54C10 48 2 30 6 15 14 5 24 2 32 2s18 3 26 13c4 15-4 33-26 39z"
+    fill="var(--color-accent-100)"
+    stroke="var(--color-gold-400)"
+    stroke-width="1.5"
+    stroke-linejoin="round"
+  ></path>
+  <path
+    d="M32 54L8 20M32 54L17 8M32 54L26 4M32 54V3M32 54L38 4M32 54L47 8M32 54L56 20"
+    stroke="var(--color-gold-400)"
+    stroke-width="1.2"
+    stroke-linecap="round"
+  ></path>
+  <path d="M26 54h12" stroke="var(--color-gold-400)" stroke-width="2" stroke-linecap="round"></path>
+</svg>

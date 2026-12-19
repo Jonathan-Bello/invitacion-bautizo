@@ -1,0 +1,199 @@
+---
+import { MUSIC_SRC } from "@data/event";
+---
+
+<!-- Disco flotante: gira mientras suena la música; al tocarlo se pausa -->
+<music-toggle data-src={MUSIC_SRC} class="music-toggle">
+  <button
+    type="button"
+    data-toggle
+    aria-label="Pausar música"
+    aria-pressed="true"
+    class="disc-button"
+  >
+    <svg viewBox="0 0 64 64" aria-hidden="true" class="disc" data-disc>
+      <circle cx="32" cy="32" r="31" fill="var(--color-accent-950)"></circle>
+      <circle
+        cx="32"
+        cy="32"
+        r="31"
+        fill="none"
+        stroke="var(--color-gold-400)"
+        stroke-width="1"
+      ></circle>
+      <g fill="none" stroke="var(--color-accent-700)" stroke-width="0.6">
+        <circle cx="32" cy="32" r="27"></circle>
+        <circle cx="32" cy="32" r="24"></circle>
+        <circle cx="32" cy="32" r="21"></circle>
+        <circle cx="32" cy="32" r="18"></circle>
+      </g>
+      <path
+        d="M10 20a24 24 0 0 1 14-12"
+        fill="none"
+        stroke="var(--color-neutral-50)"
+        stroke-width="2"
+        stroke-linecap="round"
+        opacity="0.35"
+      ></path>
+      <path
+        d="M54 44a24 24 0 0 1-14 12"
+        fill="none"
+        stroke="var(--color-neutral-50)"
+        stroke-width="2"
+        stroke-linecap="round"
+        opacity="0.2"
+      ></path>
+      <circle cx="32" cy="32" r="11" fill="var(--color-accent-600)"></circle>
+      <circle
+        cx="32"
+        cy="32"
+        r="9"
+        fill="none"
+        stroke="var(--color-gold-300)"
+        stroke-width="0.8"
+      ></circle>
+      <text
+        x="32"
+        y="36.5"
+        text-anchor="middle"
+        font-size="12"
+        font-weight="600"
+        fill="var(--color-gold-300)"
+        style="font-family: var(--font-cormorant), Georgia, serif"
+      >
+        C
+      </text>
+      <circle cx="32" cy="32" r="1.6" fill="var(--color-neutral-50)"></circle>
+    </svg>
+    <span class="pause-mark" aria-hidden="true"></span>
+  </button>
+</music-toggle>
+
+<style is:global>
+  .music-toggle {
+    position: fixed;
+    left: 1.25rem;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    z-index: 40;
+    transition:
+      opacity 400ms var(--ease-out),
+      transform 400ms var(--ease-out);
+  }
+
+  html[data-invitation="closed"] .music-toggle {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.6);
+  }
+
+  .disc-button {
+    position: relative;
+    display: block;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 9999px;
+    box-shadow: var(--shadow-lg);
+    transition: transform 150ms var(--ease-out);
+  }
+
+  .disc-button:active {
+    transform: scale(0.94);
+  }
+
+  .disc {
+    width: 100%;
+    height: 100%;
+    animation: disc-spin 5s linear infinite;
+    animation-play-state: paused;
+  }
+
+  .music-toggle[data-playing] .disc {
+    animation-play-state: running;
+  }
+
+  /* Disco pausado: marca de pausa sobre el centro */
+  .pause-mark {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .music-toggle:not([data-playing]) .pause-mark {
+    display: flex;
+  }
+
+  .music-toggle:not([data-playing]) .pause-mark::before {
+    content: "";
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 9999px;
+    background: rgb(26 22 19 / 0.55);
+    background-image: linear-gradient(
+      90deg,
+      transparent 32%,
+      var(--color-neutral-50) 32% 44%,
+      transparent 44% 56%,
+      var(--color-neutral-50) 56% 68%,
+      transparent 68%
+    );
+  }
+
+  @keyframes disc-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .disc {
+      animation: none;
+    }
+    .music-toggle[data-playing] .disc-button {
+      outline: 2px solid var(--color-gold-400);
+      outline-offset: 3px;
+    }
+  }
+</style>
+
+<script>
+  import { isMusicPlaying, onMusicChange, pauseMusic, playMusic } from "@utils/sound";
+
+  class MusicToggle extends HTMLElement {
+    private off?: () => void;
+
+    connectedCallback() {
+      this.off = onMusicChange(this.render);
+      this.querySelector("[data-toggle]")?.addEventListener("click", this.toggle);
+      document.addEventListener("invitation:open", this.start);
+      this.render(isMusicPlaying());
+    }
+
+    disconnectedCallback() {
+      this.off?.();
+      document.removeEventListener("invitation:open", this.start);
+    }
+
+    // El toque que abre el sobre también arranca la música
+    private start = () => {
+      void playMusic(this.dataset.src ?? "");
+    };
+
+    private toggle = () => {
+      if (isMusicPlaying()) pauseMusic();
+      else void playMusic(this.dataset.src ?? "");
+    };
+
+    private render = (playing: boolean) => {
+      this.toggleAttribute("data-playing", playing);
+      const button = this.querySelector("[data-toggle]");
+      button?.setAttribute("aria-pressed", String(playing));
+      button?.setAttribute("aria-label", playing ? "Pausar música" : "Reproducir música");
+    };
+  }
+
+  if (!customElements.get("music-toggle")) {
+    customElements.define("music-toggle", MusicToggle);
+  }
+</script>

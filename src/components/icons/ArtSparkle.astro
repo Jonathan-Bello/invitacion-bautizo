@@ -1,0 +1,15 @@
+---
+// Destello de cuatro puntas en dorado
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg viewBox="0 0 24 24" aria-hidden="true" class={className ?? "size-4"}>
+  <path
+    d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"
+    fill="var(--color-gold-400)"
+  ></path>
+</svg>

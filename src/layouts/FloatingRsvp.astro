@@ -1,0 +1,80 @@
+---
+import { getWhatsappUrl } from "@utils/whatsapp";
+import type { Guest } from "@data/guests";
+import ChatIcon from "@components/icons/ChatIcon.astro";
+
+interface Props {
+  guest?: Guest;
+}
+
+const { guest } = Astro.props;
+---
+
+<!-- Botón flotante: aparece al salir de la portada y se oculta al llegar al pase -->
+<floating-rsvp class="floating-rsvp" data-visible="false">
+  <a
+    data-rsvp
+    href={getWhatsappUrl(guest)}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="flex min-h-12 items-center gap-2 rounded-full bg-accent px-5 text-base font-semibold text-on-accent shadow-lg transition duration-150 hover:bg-accent-hover active:scale-95"
+  >
+    <ChatIcon class="size-6" />
+    Confirmar
+  </a>
+</floating-rsvp>
+
+<style is:global>
+  .floating-rsvp {
+    position: fixed;
+    right: 1.25rem;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    z-index: 40;
+    opacity: 0;
+    transform: translateY(24px) scale(0.9);
+    pointer-events: none;
+    transition:
+      opacity 400ms var(--ease-out),
+      transform 400ms var(--ease-back);
+  }
+
+  .floating-rsvp[data-visible="true"] {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+</style>
+
+<script>
+  class FloatingRsvp extends HTMLElement {
+    private observer?: IntersectionObserver;
+    private inHero = true;
+    private inRsvp = false;
+
+    connectedCallback() {
+      const hero = document.getElementById("inicio");
+      const rsvp = document.getElementById("confirmar");
+      this.observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.target === hero)
+              this.inHero = entry.isIntersecting && entry.intersectionRatio > 0.35;
+            if (entry.target === rsvp) this.inRsvp = entry.isIntersecting;
+          }
+          this.dataset.visible = String(!this.inHero && !this.inRsvp);
+        },
+        { threshold: [0, 0.35, 0.6] },
+      );
+      if (hero) this.observer.observe(hero);
+      if (rsvp) this.observer.observe(rsvp);
+    }
+
+    disconnectedCallback() {
+      this.observer?.disconnect();
+    }
+  }
+
+  if (!customElements.get("floating-rsvp")) {
+    customElements.define("floating-rsvp", FloatingRsvp);
+  }
+</script>

@@ -1,0 +1,32 @@
+---
+import { PARENTS_MESSAGE, VERSE } from "@data/event";
+import Reveal from "@components/ui/Reveal.astro";
+import ArtSparkle from "@components/icons/ArtSparkle.astro";
+import ArtShell from "@components/icons/ArtShell.astro";
+---
+
+<section id="mensaje" class="bg-bg px-5 py-16 md:py-32">
+  <div class="mx-auto flex max-w-xl flex-col items-center gap-8 text-center">
+    <Reveal>
+      <ArtShell class="w-14" />
+    </Reveal>
+    <Reveal delay={1}>
+      <figure class="flex flex-col items-center gap-4">
+        <blockquote class="font-display text-[28px] font-medium italic leading-[1.3] text-ink md:text-[34px]">
+          “{VERSE.text}”
+        </blockquote>
+        <figcaption class="text-xs font-semibold uppercase leading-[1.4] tracking-[0.08em] text-muted">
+          {VERSE.source}
+        </figcaption>
+      </figure>
+    </Reveal>
+    <Reveal delay={2} class="flex items-center gap-3" aria-hidden="true">
+      <span class="h-px w-12 bg-gold-400"></span>
+      <ArtSparkle class="size-4" />
+      <span class="h-px w-12 bg-gold-400"></span>
+    </Reveal>
+    <Reveal delay={3}>
+      <p class="text-lg leading-[1.5] text-muted">{PARENTS_MESSAGE}</p>
+    </Reveal>
+  </div>
+</section>

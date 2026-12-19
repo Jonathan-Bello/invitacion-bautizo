@@ -1,0 +1,78 @@
+---
+import "@styles/global.css";
+import { ClientRouter } from "astro:transitions";
+import { Font } from "astro:assets";
+import Footer from "./Footer.astro";
+import MusicToggle from "./MusicToggle.astro";
+import FloatingRsvp from "./FloatingRsvp.astro";
+import GuestContext from "./GuestContext.astro";
+import SparkleTouch from "./SparkleTouch.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  noindex?: boolean;
+}
+
+const SITE_NAME = "Bautizo de Carlos Fermín";
+
+const {
+  title,
+  description = "Te invitamos al bautizo y primer cumpleaños de Carlos Fermín Bello Olivares, el sábado 9 de enero de 2027 en Teziutlán, Puebla.",
+  ogImage = "/og-default.jpg",
+  // Invitación privada: no se indexa
+  noindex = true,
+} = Astro.props;
+
+const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImageUrl = new URL(ogImage, Astro.site);
+---
+
+<!doctype html>
+<html lang="es" data-invitation="open">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#E1F2FD" />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- El sobre cierra la invitación antes del primer pintado (si hay JS) -->
+    <script is:inline>
+      document.documentElement.dataset.invitation = "closed";
+    </script>
+
+    <Font cssVariable="--font-manrope" preload />
+    <Font cssVariable="--font-cormorant" />
+    <Font cssVariable="--font-poppins" />
+
+    <ClientRouter />
+  </head>
+  <body class="min-h-svh">
+    <slot name="intro" />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+    <MusicToggle />
+    <FloatingRsvp />
+    <GuestContext />
+    <SparkleTouch />
+  </body>
+</html>

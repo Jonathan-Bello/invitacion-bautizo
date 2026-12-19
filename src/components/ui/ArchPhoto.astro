@@ -1,0 +1,111 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import PhotoIcon from "@components/icons/PhotoIcon.astro";
+
+interface Props {
+  src?: ImageMetadata;
+  alt?: string;
+  // Texto del marcador mientras no hay foto
+  placeholder?: string;
+  draw?: boolean;
+  class?: string;
+}
+
+const {
+  src,
+  alt = "",
+  placeholder = "[pendiente: foto]",
+  draw = false,
+  class: className,
+} = Astro.props;
+---
+
+<div class:list={["arch-photo relative aspect-4/5", className]} data-draw={draw ? "" : undefined}>
+  <svg
+    class="arch-frame pointer-events-none absolute -inset-3 size-[calc(100%+1.5rem)]"
+    viewBox="0 0 100 125"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <path
+      class="arch-stroke"
+      d="M1 122 Q1 124 3 124 L97 124 Q99 124 99 122 L99 50 A49 49 0 0 0 1 50 Z"
+      fill="none"
+      stroke="var(--color-gold-400)"
+      stroke-width="1.5"
+      vector-effect="non-scaling-stroke"
+    ></path>
+  </svg>
+  <div class="relative size-full overflow-hidden rounded-t-full rounded-b-lg bg-linear-to-b from-accent-100 to-accent-200">
+    {src ? (
+      <Image
+        src={src}
+        alt={alt}
+        class="size-full object-cover"
+        widths={[360, 720]}
+        sizes="(min-width: 768px) 360px, 70vw"
+      />
+    ) : (
+      <div class="flex size-full flex-col items-center justify-end gap-2 p-6 pb-10 text-center text-accent-700">
+        <PhotoIcon class="size-8" />
+        <p class="text-sm font-semibold">{placeholder}</p>
+      </div>
+    )}
+  </div>
+</div>
+
+<style>
+  /* Con non-scaling-stroke el dash va en píxeles de pantalla: 2000 > perímetro del arco */
+  .arch-photo[data-draw] .arch-stroke {
+    stroke-dasharray: 2000;
+  }
+
+  :global(html[data-invitation="closed"]) .arch-photo[data-draw] .arch-stroke {
+    stroke-dashoffset: 2000;
+  }
+
+  :global(html[data-invitation="open"]) .arch-photo[data-draw] .arch-stroke {
+    animation: arch-draw 900ms var(--ease-out) 700ms both;
+  }
+
+  :global(html[data-invitation="closed"]) .arch-photo[data-draw] > div:last-child {
+    opacity: 0;
+  }
+
+  :global(html[data-invitation="open"]) .arch-photo[data-draw] > div:last-child {
+    animation: arch-photo-in 500ms var(--ease-out) 1400ms both;
+  }
+
+  @keyframes arch-draw {
+    from {
+      stroke-dashoffset: 2000;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes arch-photo-in {
+    from {
+      opacity: 0;
+      transform: scale(1.04);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(html[data-invitation="open"]) .arch-photo[data-draw] .arch-stroke,
+    :global(html[data-invitation="open"]) .arch-photo[data-draw] > div:last-child {
+      animation: none;
+    }
+    :global(html[data-invitation="closed"]) .arch-photo[data-draw] .arch-stroke,
+    :global(html[data-invitation="closed"]) .arch-photo[data-draw] > div:last-child {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+// Paloma en vuelo (mira a la derecha). Las alas son grupos separados para animar el aleteo.
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+// Silueta del cuerpo: se dibuja dos veces (trazo grueso y relleno) para que solo se vea el contorno exterior.
+const body = [
+  '<ellipse cx="88" cy="64" rx="46" ry="18" transform="rotate(-10 88 64)"/>',
+  '<circle cx="132" cy="50" r="11"/>',
+  '<path d="M110 62 L122 42 L140 54 L124 72 Z"/>',
+  '<path d="M50 62 L6 74 L20 64 L4 56 L50 52 Z"/>',
+].join("");
+---
+
+<svg viewBox="0 0 180 110" aria-hidden="true" class={className ?? "w-40"}>
+  <g class="dove-wing dove-wing-far">
+    <path
+      d="M90 54C80 38 84 18 104 6c2 14 6 24 10 32 6-10 14-16 24-18-4 16-14 28-30 38z"
+      fill="var(--color-accent-200)"
+    ></path>
+  </g>
+  <g
+    set:html={body}
+    fill="none"
+    stroke="var(--color-accent-300)"
+    stroke-width="3"
+    stroke-linejoin="round"
+  />
+  <g set:html={body} fill="var(--color-neutral-50)" />
+  <path d="M142 47l14 5-14 4z" fill="var(--color-gold-400)"></path>
+  <circle cx="136" cy="47" r="1.8" fill="var(--color-accent-900)"></circle>
+  <g class="dove-wing dove-wing-near">
+    <path
+      d="M84 60C68 42 70 18 94 2c2 16 6 28 10 38 8-14 20-22 36-24-6 20-20 38-42 48z"
+      fill="var(--color-neutral-50)"
+      stroke="var(--color-accent-300)"
+      stroke-width="1.5"
+      stroke-linejoin="round"
+    ></path>
+    <path
+      d="M96 8c0 14 4 26 8 34M112 28c-4 8-10 16-18 22"
+      fill="none"
+      stroke="var(--color-accent-200)"
+      stroke-width="1.2"
+      stroke-linecap="round"
+    ></path>
+  </g>
+</svg>
+
+<style>
+  .dove-wing {
+    transform-box: fill-box;
+    transform-origin: 60% 100%;
+  }
+</style>

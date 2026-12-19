@@ -1,0 +1,89 @@
+---
+import type { EventPlace } from "@data/event";
+import MapPinIcon from "@components/icons/MapPinIcon.astro";
+import ClockIcon from "@components/icons/ClockIcon.astro";
+import Button from "./Button.astro";
+
+interface Props {
+  event: EventPlace;
+}
+
+const { event } = Astro.props;
+---
+
+<article class="flex h-full flex-col gap-4 rounded-lg bg-bg p-6 shadow-md">
+  <p class="w-fit rounded-full bg-accent-100 px-3 py-1 text-xs font-semibold uppercase leading-[1.4] tracking-[0.08em] text-accent-700">
+    {event.label}
+  </p>
+  <p class="flex items-center gap-2 font-title text-[22px] font-semibold leading-[1.3] text-ink md:text-[28px]">
+    <ClockIcon class="size-6 text-accent-700" />
+    {event.time}
+  </p>
+  <div class="flex flex-col gap-1">
+    <h3 class="text-lg font-semibold leading-[1.5] text-ink">{event.place}</h3>
+    <p class="text-sm leading-[1.5] text-muted">{event.address}</p>
+    {event.note && <p class="text-sm font-semibold leading-[1.5] text-accent">{event.note}</p>}
+  </div>
+  <div class="relative aspect-video w-full overflow-hidden rounded-md bg-accent-100">
+    <!-- Respaldo si el mapa no carga (sin conexión o bloqueado) -->
+    <a
+      href={event.mapUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="map-fallback absolute inset-0 flex flex-col items-center justify-center gap-2 text-accent-700"
+      aria-label={`Abrir el mapa de ${event.place}`}
+    >
+      <svg
+        class="absolute inset-0 size-full"
+        viewBox="0 0 160 90"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        <rect width="160" height="90" fill="var(--color-accent-100)"></rect>
+        <path
+          d="M-5 62 C30 55 50 70 85 52 S140 40 170 46"
+          fill="none"
+          stroke="var(--color-neutral-50)"
+          stroke-width="7"
+        ></path>
+        <path
+          d="M40 -5 C48 25 38 45 56 95"
+          fill="none"
+          stroke="var(--color-neutral-50)"
+          stroke-width="5"
+        ></path>
+        <path
+          d="M110 -5 C104 20 120 50 112 95"
+          fill="none"
+          stroke="var(--color-accent-200)"
+          stroke-width="4"
+        ></path>
+        <rect x="64" y="8" width="26" height="18" rx="3" fill="var(--color-accent-200)"></rect>
+        <rect x="124" y="58" width="24" height="20" rx="3" fill="var(--color-accent-200)"></rect>
+        <rect x="8" y="14" width="22" height="26" rx="3" fill="var(--color-accent-200)"></rect>
+      </svg>
+      <MapPinIcon class="relative size-8" />
+      <span class="relative text-sm font-semibold underline underline-offset-4">
+        Ver en Google Maps
+      </span>
+    </a>
+    <iframe
+      title={`Mapa: ${event.place}`}
+      src={`https://www.google.com/maps?q=${encodeURIComponent(event.embed)}&z=17&output=embed`}
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      class="absolute inset-0 size-full border-0 bg-transparent"
+    ></iframe>
+  </div>
+  <Button
+    variant="secondary"
+    size="sm"
+    href={event.mapUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="w-fit"
+  >
+    <MapPinIcon slot="icon" class="size-5" />
+    Cómo llegar
+  </Button>
+</article>
