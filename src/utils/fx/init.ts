@@ -60,13 +60,16 @@ async function setupFx() {
     : Promise.resolve();
 
   const doveHost = q("[data-fx='dove']");
-  const doveAnchor = q(".dove:not(.dove-2)");
+  const doveAnchor = q("[data-fx='photo']");
   const doveTask =
     doveHost && doveAnchor && hero
       ? import("./dove").then(({ mountDove }) => {
           if (mountDove(doveHost, doveAnchor, hero)) hero.dataset.dove3d = "ready";
         })
       : Promise.resolve();
+
+  // Piezas doradas que cruzan rebotando mientras se hace scroll
+  import("./puzzles").then(({ watchPuzzles }) => watchPuzzles()).catch(() => {});
 
   const birthday = q("[data-fx='birthday']");
   if (birthday) {

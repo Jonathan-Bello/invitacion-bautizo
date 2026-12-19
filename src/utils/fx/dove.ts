@@ -8,7 +8,7 @@ import {
   DoubleSide,
   ExtrudeGeometry,
   Group,
-  IcosahedronGeometry,
+  SphereGeometry,
   Mesh,
   MeshLambertMaterial,
   PerspectiveCamera,
@@ -19,6 +19,7 @@ import {
   Vector3,
 } from "three";
 import { createCanvas, createLoop, rand } from "./kit";
+import { puzzleGeometry } from "./puzzle";
 
 // Ala angulosa: solo líneas rectas, como una paloma low poly de N64
 function wingShape(): Shape {
@@ -38,12 +39,13 @@ function wingShape(): Shape {
   return s;
 }
 
+// Pieza de rompecabezas blanca con alas, ojos y pico: la "paloma" de la portada
 function buildDove() {
   const white = new MeshLambertMaterial({
     color: 0xffffff,
     flatShading: true,
     emissive: 0x9fb4d8,
-    emissiveIntensity: 0.28,
+    emissiveIntensity: 0.3,
   });
   const wingMat = new MeshLambertMaterial({
     color: 0xf4f8ff,
@@ -59,47 +61,44 @@ function buildDove() {
     emissiveIntensity: 0.3,
   });
   const dark = new MeshLambertMaterial({ color: 0x1d2e5d, flatShading: true });
+  const eyeWhite = new MeshLambertMaterial({
+    color: 0xffffff,
+    emissive: 0xffffff,
+    emissiveIntensity: 0.4,
+  });
 
   const dove = new Group();
 
-  const body = new Mesh(new IcosahedronGeometry(0.5, 1), white);
-  body.scale.set(1.3, 0.8, 0.75);
-  dove.add(body);
+  const piece = new Mesh(puzzleGeometry(), white);
+  dove.add(piece);
 
-  const chest = new Mesh(new IcosahedronGeometry(0.3, 0), white);
-  chest.position.set(0.38, -0.12, 0);
-  dove.add(chest);
-
-  const head = new Mesh(new IcosahedronGeometry(0.28, 0), white);
-  head.position.set(0.72, 0.3, 0);
-  dove.add(head);
-
-  const beak = new Mesh(new ConeGeometry(0.09, 0.3, 4), orange);
-  beak.rotation.z = -Math.PI / 2;
-  beak.position.set(1.05, 0.26, 0);
-  dove.add(beak);
-
-  // Ojos grandes, muy Banjo-Kazooie
-  for (const side of [-1, 1]) {
-    const eye = new Mesh(new IcosahedronGeometry(0.075, 0), dark);
-    eye.position.set(0.88, 0.38, 0.17 * side);
-    dove.add(eye);
+  // Cara: ojos grandes y pico corto al frente
+  const face = new Group();
+  face.position.z = 0.14;
+  for (const x of [-0.13, 0.13]) {
+    const eye = new Mesh(new SphereGeometry(0.1, 10, 8), eyeWhite);
+    eye.position.set(x, 0.1, 0);
+    face.add(eye);
+    const pupil = new Mesh(new SphereGeometry(0.05, 8, 6), dark);
+    pupil.position.set(x + 0.015, 0.1, 0.085);
+    face.add(pupil);
   }
+  const beak = new Mesh(new ConeGeometry(0.075, 0.2, 4), orange);
+  beak.rotation.x = Math.PI / 2;
+  beak.rotation.z = Math.PI / 4;
+  beak.position.set(0, -0.08, 0.06);
+  face.add(beak);
+  dove.add(face);
 
-  const tail = new Mesh(new ConeGeometry(0.22, 0.75, 3), white);
-  tail.rotation.z = Math.PI / 2 + 0.15;
-  tail.scale.set(1, 1, 0.35);
-  tail.position.set(-0.95, 0.05, 0);
-  dove.add(tail);
-
+  // Alas: planas, en el plano de la pantalla, aletean hacia arriba y abajo
   const wingGeo = new ExtrudeGeometry(wingShape(), { depth: 0.02, bevelEnabled: false });
   const makeWing = (side: 1 | -1) => {
     const pivot = new Group();
-    pivot.position.set(0.05, 0.25, 0.2 * side);
-    pivot.scale.z = side;
+    pivot.position.set(0.46 * side, 0.02, 0);
+    pivot.scale.x = side;
     const mesh = new Mesh(wingGeo, wingMat);
-    mesh.scale.set(1.5, 1.5, 1);
-    mesh.rotation.x = Math.PI / 2;
+    mesh.scale.set(0.8, 0.8, 1);
+    mesh.rotation.z = -Math.PI / 2; // la punta (+Y) pasa a apuntar hacia afuera (+X)
     pivot.add(mesh);
     dove.add(pivot);
     return pivot;
@@ -116,7 +115,7 @@ function buildDove() {
         const m = o as Mesh;
         if (m.geometry) m.geometry.dispose();
       });
-      [white, wingMat, orange, dark].forEach((m) => m.dispose());
+      [white, wingMat, orange, dark, eyeWhite].forEach((m) => m.dispose());
     },
   };
 }
@@ -202,17 +201,17 @@ export function mountDove(host: HTMLElement, anchor: HTMLElement, hero: HTMLElem
     camera.aspect = W / H;
     camera.position.z = H / 2 / Math.tan((FOV * Math.PI) / 360);
     camera.updateProjectionMatrix();
-    // La paloma mide ~3 unidades de largo: ~30 % del ancho de la pantalla
-    size = Math.max(40, Math.min(70, W * 0.115));
+    // La pieza mide 1 unidad; con las alas abiertas ocupa unas 2.8
+    size = Math.max(52, Math.min(80, W * 0.15));
     dove.scale.setScalar(size);
-    const a = anchor.getBoundingClientRect();
+    // Destino estable: esquina superior derecha de la foto (el SVG se anima, no sirve de guía)
+    const photo = anchor.getBoundingClientRect();
     const h = hero.getBoundingClientRect();
-    // Destino: junto a la esquina superior derecha de la foto, siempre dentro de la pantalla
-    const ax = Math.min(W - size * 1.9, a.left - h.left + a.width / 2);
-    const ay = Math.max(size * 1.2, a.top - h.top + a.height / 2);
+    const ax = Math.min(W - size * 1.6, photo.right - h.left - size * 0.2);
+    const ay = Math.max(size * 1.1, photo.top - h.top + size * 0.15);
     toWorld(ax, ay, endPos);
-    toWorld(-size * 2.2, Math.min(H * 0.6, 520), startPos);
-    toWorld(W * 0.45, size * 0.4, ctrl);
+    toWorld(-size * 2, Math.min(H * 0.55, 480), startPos);
+    toWorld(W * 0.4, size * 0.3, ctrl);
   };
 
   let wantLaunch = document.documentElement.dataset.invitation === "open";
@@ -244,15 +243,22 @@ export function mountDove(host: HTMLElement, anchor: HTMLElement, hero: HTMLElem
       const vx = dove.position.x - prevX;
       const vy = dove.position.y - prevY;
       const moving = u < 1;
-      const targetRot = moving ? Math.atan2(vy, Math.max(Math.abs(vx), 0.0001)) * 0.7 : 0.08;
+      const lean = Math.max(
+        -0.35,
+        Math.min(0.35, Math.atan2(vy, Math.max(Math.abs(vx), 0.0001)) * 0.5),
+      );
+      const targetRot = moving ? lean : Math.sin(t * 1.3) * 0.05;
       dove.rotation.z += (targetRot - dove.rotation.z) * 0.12;
-      dove.rotation.y = 0.35 + Math.sin(t * 0.9) * 0.12;
+      dove.rotation.y = Math.sin(t * 0.9) * 0.18;
 
       const freq = moving ? 12 : 3;
       const amp = moving ? 0.85 : 0.3;
-      const flap = Math.sin(t * freq) * amp + 0.15;
-      wingR.rotation.x = flap;
-      wingL.rotation.x = flap;
+      const flap = Math.sin(t * freq) * amp + 0.25;
+      wingR.rotation.z = flap;
+      wingL.rotation.z = flap;
+      // Rebote suave (squash and stretch) al volar y al posarse
+      const squash = 1 + Math.sin(t * (moving ? 12 : 3)) * (moving ? 0.05 : 0.025);
+      dove.scale.set(size / squash, size * squash, size);
 
       if (moving) {
         for (let k = 0; k < 2; k++) {

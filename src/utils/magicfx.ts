@@ -16,7 +16,7 @@ const GOLD_LIGHT = [0.918, 0.875, 0.769];
 const SKY = [0.525, 0.698, 0.89];
 const WHITE = [1, 1, 1];
 const CONFETTI_COLORS = [GOLD, GOLD_LIGHT, SKY, WHITE];
-const CONFETTI_MAX = 480;
+const CONFETTI_MAX = 240;
 
 const DUST_VERT = /* glsl */ `
   attribute vec4 aData;   // x, y, velocidad, fase
@@ -223,7 +223,7 @@ export class MagicFx extends HTMLElement {
   };
 
   private buildDust() {
-    const count = Math.min(140, Math.round((this.w * this.h) / 9000));
+    const count = Math.min(36, Math.round((this.w * this.h) / 26000));
     const data = new Float32Array(count * 4);
     const meta = new Float32Array(count * 2);
     for (let i = 0; i < count; i++) {
@@ -350,9 +350,9 @@ export class MagicFx extends HTMLElement {
   private onOpen = () => {
     this.bloomStart = performance.now() + 900;
     // Pequeño retraso para que coincida con la apertura del sobre
-    window.setTimeout(() => this.burst(this.w / 2, this.h * 0.55, 150, 1.4), 350);
-    window.setTimeout(() => this.burst(this.w * 0.25, this.h * 0.7, 60, 0.8), 650);
-    window.setTimeout(() => this.burst(this.w * 0.75, this.h * 0.7, 60, 0.8), 800);
+    window.setTimeout(() => this.burst(this.w / 2, this.h * 0.55, 70, 1.4), 350);
+    window.setTimeout(() => this.burst(this.w * 0.25, this.h * 0.7, 26, 0.8), 650);
+    window.setTimeout(() => this.burst(this.w * 0.75, this.h * 0.7, 26, 0.8), 800);
   };
 
   private onClick = (event: MouseEvent) => {
@@ -360,7 +360,7 @@ export class MagicFx extends HTMLElement {
     const button = target?.closest("[data-rsvp]");
     if (!button) return;
     const rect = button.getBoundingClientRect();
-    this.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 70, 1.2);
+    this.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 30, 1.2);
   };
 
   private observeConfirm() {
@@ -371,7 +371,7 @@ export class MagicFx extends HTMLElement {
         if (this.confettiSeen) return;
         if (entries.some((e) => e.isIntersecting && e.intersectionRatio > 0.35)) {
           this.confettiSeen = true;
-          this.rain(110);
+          this.rain(45);
           this.observer?.disconnect();
         }
       },

@@ -70,6 +70,20 @@ export function mountBirthday(host: HTMLElement) {
   one.position.z = -0.14;
   const oneGroup = new Group();
   oneGroup.add(one);
+
+  // Ojos grandes de caricatura sobre el tallo del 1 (diseño propio, low poly)
+  const eyeMat = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, flatShading: true });
+  const pupilMat = new MeshStandardMaterial({ color: 0x1d2e5d, roughness: 0.3, flatShading: true });
+  const eyes: { eye: Mesh; pupil: Mesh }[] = [];
+  for (const x of [-0.04, 0.08]) {
+    const eye = new Mesh(new IcosahedronGeometry(0.07, 1), eyeMat);
+    eye.position.set(x, 0.12, 0.2);
+    eye.scale.set(1, 1.2, 0.7);
+    const pupil = new Mesh(new IcosahedronGeometry(0.04, 0), pupilMat);
+    pupil.position.set(x, 0.12, 0.25);
+    oneGroup.add(eye, pupil);
+    eyes.push({ eye, pupil });
+  }
   oneGroup.scale.setScalar(2.1);
   scene.add(oneGroup);
 
@@ -121,22 +135,21 @@ export function mountBirthday(host: HTMLElement) {
   const initial = [-2.1, -1.5, 1.7, 2.3, 0.2];
   initial.forEach((x, i) => spawn(x, -halfH() * rand(0.2, 1.2) + i * 0.1));
 
-  const burst = (px: number) => {
-    const x = (px / stage.width - 0.5) * 2 * halfW();
-    for (let i = 0; i < 6; i++) spawn(x + rand(-0.6, 0.6), -halfH() - rand(0.3, 1.2));
-  };
-  const onPointerDown = (event: PointerEvent) => {
-    const rect = host.getBoundingClientRect();
-    burst(event.clientX - rect.left);
-  };
-  host.addEventListener("pointerdown", onPointerDown);
-
   const tilt = createTilt();
   const loop = createLoop(host, (t, dt) => {
     tilt.update();
     oneGroup.rotation.y = Math.sin(t * 0.6) * 0.5 + tilt.tilt.x * 0.8;
     oneGroup.rotation.x = tilt.tilt.y * 0.4;
     oneGroup.position.y = Math.sin(t * 1.1) * 0.08;
+
+    // Las pupilas siguen el dedo o el puntero; parpadea cada ~4 s
+    const blink = Math.abs(((t % 4) - 3.9) * 10) < 1 ? 0.15 : 1;
+    eyes.forEach(({ eye, pupil }, i) => {
+      eye.scale.y = 1.2 * blink;
+      pupil.position.x = (i === 0 ? -0.04 : 0.08) + tilt.tilt.x * 0.05 - oneGroup.rotation.y * 0.02;
+      pupil.position.y = 0.12 - tilt.tilt.y * 0.05;
+      pupil.visible = blink > 0.5;
+    });
 
     const top = halfH() + 1.6;
     for (let i = balloons.length - 1; i >= 0; i--) {
@@ -170,10 +183,15 @@ export function mountBirthday(host: HTMLElement) {
     dispose() {
       loop.dispose();
       tilt.dispose();
-      host.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("resize", onResize);
       one.geometry.dispose();
       goldMat.dispose();
+      eyeMat.dispose();
+      pupilMat.dispose();
+      eyes.forEach(({ eye, pupil }) => {
+        eye.geometry.dispose();
+        pupil.geometry.dispose();
+      });
       balloonGeo.dispose();
       knotGeo.dispose();
       stringMat.dispose();
