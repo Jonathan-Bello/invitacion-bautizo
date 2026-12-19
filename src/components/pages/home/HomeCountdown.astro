@@ -30,16 +30,12 @@ const units = [
         <p class="visually-hidden" data-summary>
           Cuenta regresiva al bautizo.
         </p>
-        <div class="relative grid grid-cols-4 gap-2" aria-hidden="true">
-          <div
-            data-fx="countdown"
-            class="countdown-fx pointer-events-none absolute inset-x-0 top-0"
-          ></div>
+        <div class="grid grid-cols-4 gap-2" aria-hidden="true">
           {units.map((unit) => (
             <div class="flex flex-col items-center gap-1">
               <span
                 data-unit={unit.key}
-                class="num flex h-[106px] items-center font-title text-[44px] font-semibold leading-none tracking-[-0.02em] tabular-nums md:h-[150px] md:text-[64px]"
+                class="font-title text-[44px] font-semibold leading-none tracking-[-0.02em] tabular-nums md:text-[64px]"
               >
                 --
               </span>
@@ -57,23 +53,6 @@ const units = [
     </Reveal>
   </div>
 </section>
-
-<style>
-  .countdown-fx {
-    height: 106px;
-  }
-
-  @media (min-width: 768px) {
-    .countdown-fx {
-      height: 150px;
-    }
-  }
-
-  /* Los números reales siguen para lectores; las tarjetas 3D los reemplazan a la vista */
-  .countdown-fx[data-three="ready"] ~ div .num {
-    opacity: 0;
-  }
-</style>
 
 <script>
   class CountdownTimer extends HTMLElement {

@@ -53,15 +53,6 @@ export async function initFx() {
     if (mountDove(doveHost, doveAnchor, hero)) hero.dataset.dove3d = "ready";
   }
 
-  const countdown = q("[data-fx='countdown']");
-  const countdownSection = q("#cuenta-regresiva");
-  if (countdown && countdownSection) {
-    lazy(countdownSection, async () => {
-      const { mountCountdown } = await import("./countdown");
-      return mountCountdown(countdown, countdownSection);
-    });
-  }
-
   const birthday = q("[data-fx='birthday']");
   if (birthday) {
     lazy(birthday, async () => {
