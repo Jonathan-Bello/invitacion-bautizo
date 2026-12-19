@@ -12,7 +12,7 @@ import CalendarDaysIcon from "@components/icons/CalendarDaysIcon.astro";
     <Reveal>
       <SectionTitle label="Sábado 9 de enero" title="Ceremonia y comida" />
     </Reveal>
-    <div class="grid w-full gap-6 md:grid-cols-2">
+    <div class="mt-28 grid w-full gap-x-6 gap-y-36 md:grid-cols-2">
       {EVENTS.map((event, i) => (
         <Reveal delay={i + 1} class="h-full">
           <EventCard event={event} />

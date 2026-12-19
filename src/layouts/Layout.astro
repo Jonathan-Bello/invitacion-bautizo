@@ -67,6 +67,11 @@ const ogImageUrl = new URL(ogImage, Astro.site);
     <ClientRouter />
   </head>
   <body class="min-h-svh">
+    <div
+      data-fx="jinjos"
+      style="position:fixed;inset:0;pointer-events:none;z-index:25"
+      aria-hidden="true"
+    ></div>
     <slot name="intro" />
     <main>
       <slot />

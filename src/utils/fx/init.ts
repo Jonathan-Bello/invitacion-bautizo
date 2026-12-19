@@ -59,12 +59,12 @@ async function setupFx() {
       })
     : Promise.resolve();
 
-  const doveHost = q("[data-fx='dove']");
-  const doveAnchor = q("[data-fx='photo']");
+  const doveHost = q("[data-fx='jinjos']");
+  const doveAnchor = q("[data-jinjo-baptism]");
   const doveTask =
     doveHost && doveAnchor && hero
-      ? import("./dove").then(({ mountDove }) => {
-          if (mountDove(doveHost, doveAnchor, hero)) hero.dataset.dove3d = "ready";
+      ? import("./jinjos").then(async ({ mountJinjos }) => {
+          await mountJinjos(doveHost, doveAnchor, hero);
         })
       : Promise.resolve();
 

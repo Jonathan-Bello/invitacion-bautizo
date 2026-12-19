@@ -3,7 +3,6 @@ import { BABY, EVENT_DATE_LABEL } from "@data/event";
 import ArchPhoto from "@components/ui/ArchPhoto.astro";
 import heroPhoto from "@assets/imgs/home/carlos-hero.webp";
 import ArtCloud from "@components/icons/ArtCloud.astro";
-import ArtDove from "@components/icons/ArtDove.astro";
 import ArtSparkle from "@components/icons/ArtSparkle.astro";
 import ArrowDownIcon from "@components/icons/ArrowDownIcon.astro";
 
@@ -32,8 +31,6 @@ const second = letters(BABY.secondName, BABY.firstName.length);
     <ArtSparkle class="sparkle sparkle-b absolute right-[24%] top-[14%] size-3" />
   </div>
 
-  <div data-fx="dove" class="pointer-events-none absolute inset-0 z-20" aria-hidden="true"></div>
-
   <p
     class="hero-in text-xs font-semibold uppercase leading-[1.4] tracking-[0.08em] text-accent-800"
     style="--d: 1500ms"
@@ -41,7 +38,9 @@ const second = letters(BABY.secondName, BABY.firstName.length);
     Nos alegra presentar a
   </p>
 
-  <div class="relative mt-8 w-60 md:w-72">
+  <div data-jinjo-start class="relative mt-6 h-28 w-48" aria-hidden="true"></div>
+
+  <div class="relative mt-4 w-60 md:w-72">
     <div class="rays" aria-hidden="true"></div>
     <ArchPhoto
       draw
@@ -50,12 +49,6 @@ const second = letters(BABY.secondName, BABY.firstName.length);
       alt="Carlos sonriendo, sentado en un caballito de carrusel"
       class="w-full"
     />
-    <div class="dove absolute -right-10 -top-12 w-28 md:-right-16 md:w-36">
-      <ArtDove class="w-full" />
-    </div>
-    <div class="dove dove-2 absolute -left-12 top-1/3 w-16 md:-left-20 md:w-20" aria-hidden="true">
-      <ArtDove class="w-full" />
-    </div>
   </div>
 
   <h1 class="mt-12 font-display text-[56px] font-medium leading-none tracking-[-0.01em] text-ink md:text-[88px]">
