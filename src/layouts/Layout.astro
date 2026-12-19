@@ -8,6 +8,7 @@ import FloatingRsvp from "./FloatingRsvp.astro";
 import GuestContext from "./GuestContext.astro";
 import SparkleTouch from "./SparkleTouch.astro";
 import MagicFx from "./MagicFx.astro";
+import DialogBox from "@components/ui/DialogBox.astro";
 
 interface Props {
   title?: string;
@@ -76,5 +77,6 @@ const ogImageUrl = new URL(ogImage, Astro.site);
     <GuestContext />
     <SparkleTouch />
     <MagicFx />
+    <DialogBox />
   </body>
 </html>

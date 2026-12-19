@@ -232,6 +232,27 @@ function stopAmbient() {
 }
 
 /** `src` vacío = música ambiental sintetizada; con ruta = canción real. */
+/** "Balbuceo" de personaje: un blip corto por letra, con tono aleatorio (sintetizado, sin archivos). */
+export function playBlip(pitch = 1) {
+  if (muted) return;
+  const c = ensure();
+  if (!c || !master) return;
+  const t = c.currentTime;
+  const osc = c.createOscillator();
+  const gain = c.createGain();
+  osc.type = "square";
+  const base = (260 + Math.random() * 180) * pitch;
+  osc.frequency.setValueAtTime(base, t);
+  osc.frequency.exponentialRampToValueAtTime(base * 1.25, t + 0.05);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.05, t + 0.008);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+  osc.connect(gain);
+  gain.connect(master);
+  osc.start(t);
+  osc.stop(t + 0.08);
+}
+
 export async function playMusic(src = "") {
   muted = false;
   ensure();

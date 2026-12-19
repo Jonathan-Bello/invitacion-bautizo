@@ -1,0 +1,319 @@
+---
+import { EVENTS } from "@data/event";
+
+// Cuadro de diálogo estilo juego de plataformas: retrato, nombre, texto letra por letra
+// con balbuceo sintetizado. Plumín (la avecita de la portada) da la bienvenida.
+const [mass, lunch] = EVENTS;
+const lines = [
+  "¡Hola{name}! Soy Plumín. Te estaba esperando.",
+  "Carlos Fermín va a ser bautizado y, de paso, ¡cumple 1 año!",
+  `Será el sábado 9 de enero. La misa es a las ${mass?.time ?? "11:00 h"} en ${mass?.place ?? "la parroquia"}.`,
+  `Después hay comida en ${lunch?.place ?? "el restaurante"}, ¡frente a la iglesia!`,
+  "¿Me ayudas? Avísanos por WhatsApp cuántos van a venir.",
+];
+---
+
+<game-dialog hidden data-lines={JSON.stringify(lines)} role="dialog" aria-label="Mensaje de Plumín">
+  <div class="box">
+    <div class="portrait" aria-hidden="true">
+      <svg viewBox="0 0 64 64">
+        <path d="M32 6l-6 12 6-4 6 4z" fill="#f2c230"></path>
+        <circle cx="32" cy="36" r="24" fill="#cfe6ff" stroke="#1d2e5d" stroke-width="3"></circle>
+        <circle cx="23" cy="32" r="8" fill="#fff" stroke="#1d2e5d" stroke-width="2"></circle>
+        <circle cx="41" cy="32" r="8" fill="#fff" stroke="#1d2e5d" stroke-width="2"></circle>
+        <circle cx="25" cy="33" r="3.4" fill="#1d2e5d"></circle>
+        <circle cx="43" cy="33" r="3.4" fill="#1d2e5d"></circle>
+        <path
+          class="beak"
+          d="M27 42l5 7 5-7z"
+          fill="#f0883a"
+          stroke="#1d2e5d"
+          stroke-width="2"
+          stroke-linejoin="round"
+        ></path>
+      </svg>
+    </div>
+    <div class="body">
+      <p class="name">Plumín</p>
+      <p class="text" data-text aria-live="polite"></p>
+      <div class="actions">
+        <a data-confirm hidden class="confirm" href="#confirmar">
+          Confirmar
+        </a>
+        <button type="button" data-next class="next">
+          Siguiente <span aria-hidden="true">▶</span>
+        </button>
+        <button type="button" data-close class="close" aria-label="Cerrar">
+          ✕
+        </button>
+      </div>
+    </div>
+  </div>
+</game-dialog>
+
+<style>
+  game-dialog {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+    z-index: 45;
+    margin-inline: auto;
+    max-width: 30rem;
+  }
+
+  game-dialog[hidden] {
+    display: none;
+  }
+
+  .box {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 4px solid var(--color-accent-900);
+    border-radius: 1.25rem;
+    background: var(--color-neutral-50);
+    box-shadow: 0 6px 0 rgb(29 46 93 / 0.4);
+    animation: dialog-in 420ms var(--ease-back) both;
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(40px) scale(0.9);
+    }
+  }
+
+  .portrait {
+    flex: none;
+    width: 3.75rem;
+    height: 3.75rem;
+    border: 3px solid var(--color-accent-900);
+    border-radius: 9999px;
+    background: var(--color-accent-100);
+    overflow: hidden;
+    align-self: flex-start;
+  }
+
+  game-dialog[data-talking] .beak {
+    animation: beak-talk 140ms steps(2) infinite alternate;
+    transform-origin: 32px 42px;
+  }
+
+  @keyframes beak-talk {
+    to {
+      transform: scaleY(0.4);
+    }
+  }
+
+  .body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .name {
+    display: inline-block;
+    margin-bottom: 0.25rem;
+    padding: 0 0.6rem;
+    border-radius: 9999px;
+    background: var(--color-gold-300);
+    border: 2px solid var(--color-accent-900);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-accent-900);
+  }
+
+  .text {
+    min-height: 3.2em;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--color-ink);
+  }
+
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+
+  .next,
+  .confirm {
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border: 3px solid var(--color-accent-900);
+    border-radius: 9999px;
+    background: var(--color-accent-500);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 4px 0 var(--color-accent-900);
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    transition:
+      transform 90ms var(--ease-out),
+      box-shadow 90ms var(--ease-out);
+  }
+
+  .next:active,
+  .confirm:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--color-accent-900);
+  }
+
+  .next span {
+    margin-left: 0.35rem;
+    animation: next-bob 700ms var(--ease-in-out) infinite alternate;
+  }
+
+  @keyframes next-bob {
+    to {
+      transform: translateX(3px);
+    }
+  }
+
+  .close {
+    min-height: 2.5rem;
+    min-width: 2.5rem;
+    border-radius: 9999px;
+    font-weight: 700;
+    color: var(--color-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .box,
+    .next span,
+    game-dialog[data-talking] .beak {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { playBlip } from "@utils/sound";
+
+  class GameDialog extends HTMLElement {
+    private lines: string[] = [];
+    private index = 0;
+    private timer = 0;
+    private typing = false;
+    private shown = false;
+    private textEl!: HTMLElement;
+    private nextBtn!: HTMLButtonElement;
+    private confirmEl!: HTMLElement;
+
+    connectedCallback() {
+      this.lines = JSON.parse(this.dataset.lines ?? "[]");
+      this.textEl = this.querySelector("[data-text]")!;
+      this.nextBtn = this.querySelector("[data-next]")!;
+      this.confirmEl = this.querySelector("[data-confirm]")!;
+      this.nextBtn.addEventListener("click", this.advance);
+      this.querySelector(".text")?.addEventListener("click", this.advance);
+      this.querySelector("[data-close]")?.addEventListener("click", this.close);
+      this.confirmEl.addEventListener("click", this.close);
+
+      document.addEventListener("fx:landed", this.show);
+      // Sin efectos 3D (no hay aterrizaje), aparece poco después de abrir el sobre
+      document.addEventListener("invitation:open", this.onOpen);
+    }
+
+    disconnectedCallback() {
+      window.clearTimeout(this.timer);
+      document.removeEventListener("fx:landed", this.show);
+      document.removeEventListener("invitation:open", this.onOpen);
+    }
+
+    private onOpen = () => {
+      window.setTimeout(() => {
+        if (!document.documentElement.dataset.dove3d) this.show();
+      }, 3800);
+    };
+
+    private guestName() {
+      const raw = document.querySelector("[data-guest-name]")?.textContent?.trim() ?? "";
+      return raw && raw !== "Familia y amigos" ? `, ${raw}` : "";
+    }
+
+    private show = () => {
+      if (this.shown) return;
+      this.shown = true;
+      window.setTimeout(() => {
+        this.hidden = false;
+        this.index = 0;
+        this.type();
+      }, 700);
+    };
+
+    private close = () => {
+      window.clearTimeout(this.timer);
+      this.toggleAttribute("data-talking", false);
+      document.dispatchEvent(new CustomEvent("dialog:talking", { detail: false }));
+      this.hidden = true;
+    };
+
+    private advance = () => {
+      if (this.typing) {
+        // Un toque completa la línea
+        window.clearTimeout(this.timer);
+        this.textEl.textContent = this.current();
+        this.finishLine();
+        return;
+      }
+      if (this.index < this.lines.length - 1) {
+        this.index++;
+        this.type();
+      } else {
+        this.close();
+      }
+    };
+
+    private current() {
+      return this.lines[this.index].replace("{name}", this.guestName());
+    }
+
+    private type() {
+      const text = this.current();
+      const last = this.index === this.lines.length - 1;
+      this.nextBtn.hidden = last;
+      this.confirmEl.hidden = !last;
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        this.textEl.textContent = text;
+        this.finishLine();
+        return;
+      }
+
+      this.typing = true;
+      this.toggleAttribute("data-talking", true);
+      document.dispatchEvent(new CustomEvent("dialog:talking", { detail: true }));
+      this.textEl.textContent = "";
+      let i = 0;
+      const step = () => {
+        i++;
+        this.textEl.textContent = text.slice(0, i);
+        const char = text[i - 1];
+        if (char && /[\p{L}\p{N}]/u.test(char) && i % 2 === 0) playBlip(1.1);
+        if (i >= text.length) {
+          this.finishLine();
+          return;
+        }
+        this.timer = window.setTimeout(step, /[.,!?¿¡]/.test(char) ? 170 : 34);
+      };
+      step();
+    }
+
+    private finishLine() {
+      this.typing = false;
+      this.toggleAttribute("data-talking", false);
+      document.dispatchEvent(new CustomEvent("dialog:talking", { detail: false }));
+    }
+  }
+
+  if (!customElements.get("game-dialog")) {
+    customElements.define("game-dialog", GameDialog);
+  }
+</script>

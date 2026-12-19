@@ -149,6 +149,7 @@ function buildDove() {
 
   return {
     dove,
+    beak,
     wingR,
     wingL,
     eyes,
@@ -199,7 +200,7 @@ export function mountDove(host: HTMLElement, anchor: HTMLElement, hero: HTMLElem
   key.position.set(-0.4, 0.8, 1);
   scene.add(key);
 
-  const { dove, wingR, wingL, eyes, dispose: disposeDove } = buildDove();
+  const { dove, beak, wingR, wingL, eyes, dispose: disposeDove } = buildDove();
   dove.visible = false;
   scene.add(dove);
 
@@ -262,6 +263,13 @@ export function mountDove(host: HTMLElement, anchor: HTMLElement, hero: HTMLElem
   };
   document.addEventListener("invitation:open", onOpen);
 
+  let talking = false;
+  let landed = false;
+  const onTalk = (e: Event) => {
+    talking = !!(e as CustomEvent<boolean>).detail;
+  };
+  document.addEventListener("dialog:talking", onTalk);
+
   const tmp = new Vector3();
   const loop = createLoop(hero, (t, dt) => {
     if (wantLaunch && flightStart < 0) {
@@ -285,6 +293,15 @@ export function mountDove(host: HTMLElement, anchor: HTMLElement, hero: HTMLElem
       const vx = dove.position.x - prevX;
       const vy = dove.position.y - prevY;
       const moving = u < 1;
+      if (!moving && !landed) {
+        landed = true;
+        document.dispatchEvent(new CustomEvent("fx:landed"));
+      }
+      if (!moving) {
+        const bob = talking ? Math.abs(Math.sin(t * 16)) * 0.35 : 0;
+        beak.rotation.x = Math.PI / 2 + bob;
+        if (talking) dove.position.y += Math.abs(Math.sin(t * 8)) * size * 0.03;
+      }
       const lean = Math.max(
         -0.35,
         Math.min(0.35, Math.atan2(vy, Math.max(Math.abs(vx), 0.0001)) * 0.5),
@@ -361,6 +378,7 @@ export function mountDove(host: HTMLElement, anchor: HTMLElement, hero: HTMLElem
     dispose() {
       loop.dispose();
       document.removeEventListener("invitation:open", onOpen);
+      document.removeEventListener("dialog:talking", onTalk);
       window.removeEventListener("resize", onResize);
       disposeDove();
       trailGeo.dispose();
