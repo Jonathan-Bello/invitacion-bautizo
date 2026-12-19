@@ -5,7 +5,7 @@
   const STAR = "M12 0c.6 5.5 2 9.6 5 12-3 2.4-4.4 6.5-5 12-.6-5.5-2-9.6-5-12 3-2.4 4.4-6.5 5-12z";
 
   function burst(x: number, y: number) {
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 4; i++) {
       const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       el.setAttribute("viewBox", "0 0 24 24");
       el.innerHTML = `<path d="${STAR}" fill="var(--color-gold-400)"/>`;
@@ -20,7 +20,7 @@
         zIndex: "90",
       });
       document.body.append(el);
-      const a = (Math.PI * 2 * i) / 7 + Math.random() * 0.6;
+      const a = (Math.PI * 2 * i) / 4 + Math.random() * 0.6;
       const d = 28 + Math.random() * 34;
       el.animate(
         [
