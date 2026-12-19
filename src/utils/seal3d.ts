@@ -20,7 +20,7 @@ const GOLD = 0xd9c595;
 // Lacre festoneado, igual que el SVG (9 lóbulos)
 function sealShape(): Shape {
   const shape = new Shape();
-  const n = 240;
+  const n = 36;
   for (let i = 0; i <= n; i++) {
     const t = (Math.PI * 2 * i) / n;
     const r = 0.86 + 0.06 * Math.cos(9 * t);
@@ -67,13 +67,23 @@ export function mountSeal(host: HTMLElement): SealHandle | null {
   rim.position.set(3, -2, 2);
   scene.add(rim);
 
-  const blue = new MeshStandardMaterial({ color: BLUE, roughness: 0.4, metalness: 0.1 });
+  const blue = new MeshStandardMaterial({
+    color: BLUE,
+    roughness: 0.5,
+    metalness: 0.1,
+    flatShading: true,
+  });
   const blueLight = new MeshStandardMaterial({
     color: BLUE_LIGHT,
     roughness: 0.35,
     metalness: 0.1,
   });
-  const gold = new MeshStandardMaterial({ color: GOLD, roughness: 0.3, metalness: 0.55 });
+  const gold = new MeshStandardMaterial({
+    color: GOLD,
+    roughness: 0.35,
+    metalness: 0.55,
+    flatShading: true,
+  });
 
   const group = new Group();
 
@@ -83,29 +93,29 @@ export function mountSeal(host: HTMLElement): SealHandle | null {
       bevelEnabled: true,
       bevelThickness: 0.05,
       bevelSize: 0.04,
-      bevelSegments: 3,
-      curveSegments: 48,
+      bevelSegments: 1,
+      curveSegments: 4,
     }),
     blue,
   );
   body.position.z = -0.08;
   group.add(body);
 
-  const inner = new Mesh(new CylinderGeometry(0.7, 0.7, 0.05, 64), blueLight);
+  const inner = new Mesh(new CylinderGeometry(0.7, 0.7, 0.05, 18), blueLight);
   inner.rotation.x = Math.PI / 2;
   inner.position.z = 0.15;
   group.add(inner);
 
-  const ring = new Mesh(new TorusGeometry(0.62, 0.022, 12, 96), gold);
+  const ring = new Mesh(new TorusGeometry(0.62, 0.025, 4, 18), gold);
   ring.position.z = 0.18;
   group.add(ring);
 
-  const ring2 = new Mesh(new TorusGeometry(0.54, 0.014, 12, 96), gold);
+  const ring2 = new Mesh(new TorusGeometry(0.54, 0.018, 4, 18), gold);
   ring2.position.z = 0.18;
   group.add(ring2);
 
   // La C: un arco de toro, con el hueco hacia la derecha
-  const letter = new Mesh(new TorusGeometry(0.27, 0.075, 16, 48, Math.PI * 1.5), gold);
+  const letter = new Mesh(new TorusGeometry(0.27, 0.08, 4, 8, Math.PI * 1.5), gold);
   letter.rotation.z = Math.PI / 4;
   letter.position.set(0.04, 0, 0.2);
   group.add(letter);

@@ -1,3 +1,5 @@
+import { markLoaded } from "../loading";
+
 type Handle = { dispose: () => void } | null | undefined;
 
 const q = <T extends HTMLElement = HTMLElement>(selector: string) =>
@@ -25,33 +27,46 @@ function lazy(el: HTMLElement, mount: () => Promise<Handle> | Handle) {
   observer.observe(el);
 }
 
+const withTimeout = <T>(promise: Promise<T>, ms: number) =>
+  Promise.race([
+    promise,
+    new Promise<undefined>((resolve) => window.setTimeout(() => resolve(undefined), ms)),
+  ]);
+
 // Une todos los efectos 3D con su lugar en la página (atributos data-fx).
-export async function initFx() {
+async function setupFx() {
   const hero = q("#inicio");
 
   const sky = q("[data-fx='sky']");
-  if (sky && hero) {
-    const { mountSky } = await import("./sky");
-    if (mountSky(sky, hero)) hero.dataset.sky3d = "ready";
-  }
+  const skyTask =
+    sky && hero
+      ? import("./sky").then(({ mountSky }) => {
+          if (mountSky(sky, hero)) hero.dataset.sky3d = "ready";
+        })
+      : Promise.resolve();
 
   const photoImg = q<HTMLImageElement>("[data-fx='photo'] img");
-  if (photoImg) {
-    const run = async () => {
-      const { mountPhoto } = await import("./photo");
-      const host = photoImg.parentElement as HTMLElement;
-      if (await mountPhoto(host, photoImg)) host.dataset.three = "ready";
-    };
-    if (photoImg.complete) run();
-    else photoImg.addEventListener("load", run, { once: true });
-  }
+  const photoTask = photoImg
+    ? new Promise<void>((resolve) => {
+        const run = async () => {
+          const { mountPhoto } = await import("./photo");
+          const host = photoImg.parentElement as HTMLElement;
+          await mountPhoto(host, photoImg);
+          resolve();
+        };
+        if (photoImg.complete) run().catch(() => resolve());
+        else photoImg.addEventListener("load", () => run().catch(() => resolve()), { once: true });
+      })
+    : Promise.resolve();
 
   const doveHost = q("[data-fx='dove']");
   const doveAnchor = q(".dove:not(.dove-2)");
-  if (doveHost && doveAnchor && hero) {
-    const { mountDove } = await import("./dove");
-    if (mountDove(doveHost, doveAnchor, hero)) hero.dataset.dove3d = "ready";
-  }
+  const doveTask =
+    doveHost && doveAnchor && hero
+      ? import("./dove").then(({ mountDove }) => {
+          if (mountDove(doveHost, doveAnchor, hero)) hero.dataset.dove3d = "ready";
+        })
+      : Promise.resolve();
 
   const birthday = q("[data-fx='birthday']");
   if (birthday) {
@@ -59,5 +74,18 @@ export async function initFx() {
       const { mountBirthday } = await import("./birthday");
       return mountBirthday(birthday);
     });
+  }
+
+  // La pantalla de carga espera a que la portada esté lista (máx. 9 s)
+  await withTimeout(Promise.allSettled([skyTask, photoTask, doveTask]), 9000);
+}
+
+export async function initFx() {
+  try {
+    await setupFx();
+  } catch {
+    // Si algo falla, el sitio sigue con las animaciones SVG
+  } finally {
+    markLoaded("fx");
   }
 }

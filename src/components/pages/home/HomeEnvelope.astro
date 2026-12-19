@@ -54,6 +54,14 @@ const { guestName } = Astro.props;
     </div>
 
     <div class="actions flex flex-col items-center gap-3">
+      <div class="load" data-load aria-live="polite">
+        <div class="load-track">
+          <span class="load-bar" data-bar></span>
+        </div>
+        <p class="load-text" data-load-text>
+          Preparando tu invitación…
+        </p>
+      </div>
       <Button size="lg" data-open>
         Abrir invitación
       </Button>
@@ -178,6 +186,50 @@ const { guestName } = Astro.props;
     opacity: 0;
   }
 
+  .load {
+    width: 200px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  invitation-envelope[data-loading] .load {
+    display: flex;
+  }
+
+  invitation-envelope[data-loading] [data-open] {
+    display: none;
+  }
+
+  .load-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--color-accent-200);
+    overflow: hidden;
+  }
+
+  .load-bar {
+    display: block;
+    height: 100%;
+    width: 8%;
+    border-radius: 9999px;
+    background: var(--color-accent-600);
+    transition: width 400ms var(--ease-out);
+  }
+
+  .load-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-accent-700);
+  }
+
+  invitation-envelope[data-loading] .env-seal {
+    animation: none;
+    cursor: progress;
+  }
+
   .skip {
     visibility: hidden;
   }
@@ -295,6 +347,7 @@ const { guestName } = Astro.props;
 <script>
   import { playSfx } from "@utils/sound";
   import { canRun3D } from "@utils/webgl";
+  import { markLoaded, onLoadProgress, preloadMusic, trackPageLoading } from "@utils/loading";
 
   class InvitationEnvelope extends HTMLElement {
     private timers: number[] = [];
@@ -310,6 +363,31 @@ const { guestName } = Astro.props;
       this.querySelector("[data-seal]")?.addEventListener("click", this.open);
       this.querySelector("[data-skip]")?.addEventListener("click", this.skip);
       this.mountSeal3d();
+      this.startLoading();
+    }
+
+    private stopProgress?: () => void;
+
+    // Pantalla de carga: el sobre no se abre hasta que todo esté listo
+    private startLoading() {
+      this.toggleAttribute("data-loading", true);
+      const bar = this.querySelector<HTMLElement>("[data-bar]");
+      const text = this.querySelector<HTMLElement>("[data-load-text]");
+      const finishLoading = () => {
+        this.stopProgress?.();
+        this.removeAttribute("data-loading");
+        if (bar) bar.style.width = "100%";
+        if (text) text.textContent = "Lista";
+      };
+      trackPageLoading();
+      preloadMusic(this.dataset.music);
+      if (!canRun3D()) markLoaded("fx");
+      this.stopProgress = onLoadProgress((progress, ready) => {
+        if (bar) bar.style.width = `${Math.max(8, Math.round(progress * 100))}%`;
+        if (ready) finishLoading();
+      });
+      // Si algo tarda demasiado, no se queda atorado
+      this.later(finishLoading, 12000);
     }
 
     private seal?: { dispose: () => void };
@@ -329,6 +407,7 @@ const { guestName } = Astro.props;
     }
 
     disconnectedCallback() {
+      this.stopProgress?.();
       this.seal?.dispose();
       this.timers.forEach((timer) => window.clearTimeout(timer));
       document.documentElement.removeAttribute("data-invitation");
@@ -339,7 +418,7 @@ const { guestName } = Astro.props;
     }
 
     private open = () => {
-      if (this.dataset.state !== "closed") return;
+      if (this.dataset.state !== "closed" || this.hasAttribute("data-loading")) return;
       // El gesto del usuario permite que el audio arranque
       document.dispatchEvent(new CustomEvent("invitation:open"));
       playSfx("open");
@@ -355,7 +434,11 @@ const { guestName } = Astro.props;
       this.later(() => this.finish(), 1800);
     };
 
-    private skip = () => this.finish();
+    private skip = () => {
+      if (this.dataset.state === "closed")
+        document.dispatchEvent(new CustomEvent("invitation:open"));
+      this.finish();
+    };
 
     private reveal() {
       document.documentElement.dataset.invitation = "open";

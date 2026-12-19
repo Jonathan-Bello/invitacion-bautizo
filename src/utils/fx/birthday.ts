@@ -8,13 +8,12 @@ import {
   Line,
   LineBasicMaterial,
   Mesh,
-  MeshPhysicalMaterial,
   MeshStandardMaterial,
   PerspectiveCamera,
   PMREMGenerator,
   Scene,
   Shape,
-  SphereGeometry,
+  IcosahedronGeometry,
   Vector3,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -64,7 +63,7 @@ export function mountBirthday(host: HTMLElement) {
       bevelEnabled: true,
       bevelThickness: 0.05,
       bevelSize: 0.045,
-      bevelSegments: 4,
+      bevelSegments: 1,
     }),
     goldMat,
   );
@@ -76,17 +75,11 @@ export function mountBirthday(host: HTMLElement) {
 
   // Globos
   const stringMat = new LineBasicMaterial({ color: 0xa88a4b, transparent: true, opacity: 0.7 });
-  const knotGeo = new CylinderGeometry(0.0, 0.06, 0.1, 8);
-  const balloonGeo = new SphereGeometry(0.34, 24, 18);
+  const knotGeo = new CylinderGeometry(0.0, 0.07, 0.12, 4);
+  const balloonGeo = new IcosahedronGeometry(0.34, 1);
   const mats = BALLOON_COLORS.map(
     (color) =>
-      new MeshPhysicalMaterial({
-        color,
-        roughness: 0.25,
-        metalness: 0,
-        clearcoat: 1,
-        clearcoatRoughness: 0.15,
-      }),
+      new MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.05, flatShading: true }),
   );
 
   interface Balloon {

@@ -20,7 +20,11 @@ const VERT = /* glsl */ `
 // La profundidad se calcula con la luminosidad suavizada y un óvalo central:
 // lo brillante y lo central se "acerca", el fondo se aleja.
 const FRAG = /* glsl */ `
+  #ifdef GL_FRAGMENT_PRECISION_HIGH
+  precision highp float;
+  #else
   precision mediump float;
+  #endif
   uniform sampler2D uMap;
   uniform vec2 uTilt;
   uniform float uTime;
@@ -74,7 +78,7 @@ export function mountPhoto(
           tilt.update();
           material.uniforms.uTilt.value.x = tilt.tilt.x;
           material.uniforms.uTilt.value.y = tilt.tilt.y;
-          material.uniforms.uTime.value = t;
+          material.uniforms.uTime.value = t % 62.8318;
           stage.renderer.render(scene, camera);
         });
 

@@ -40,7 +40,11 @@ const DUST_VERT = /* glsl */ `
 `;
 
 const DUST_FRAG = /* glsl */ `
-  precision mediump float;
+  #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
+    precision mediump float;
+    #endif
   uniform vec3 uColor;
   varying float vTwinkle;
   varying float vDepth;
@@ -66,7 +70,11 @@ const BLOOM_VERT = /* glsl */ `
 `;
 
 const BLOOM_FRAG = /* glsl */ `
-  precision mediump float;
+  #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
+    precision mediump float;
+    #endif
   uniform float uP;
   uniform float uAspect;
   varying vec2 vUv;
@@ -98,7 +106,11 @@ const CONF_VERT = /* glsl */ `
 `;
 
 const CONF_FRAG = /* glsl */ `
-  precision mediump float;
+  #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
+    precision mediump float;
+    #endif
   varying vec4 vColor;
   varying float vRot;
   void main() {
@@ -156,7 +168,7 @@ export class MagicFx extends HTMLElement {
       return;
     }
     this.renderer = renderer;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    this.dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     renderer.setPixelRatio(this.dpr);
     renderer.setClearColor(0x000000, 0);
     this.append(renderer.domElement);
