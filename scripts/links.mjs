@@ -3,7 +3,7 @@
 // Entrada (CSV): nombre,telefono,pases   ·   Salida: data/invitados-enlaces.csv
 import { readFileSync, writeFileSync } from "node:fs";
 
-const base = (process.env.SITE_URL ?? "https://bautizo-carlos.netlify.app").replace(/\/$/, "");
+const base = (process.env.SITE_URL ?? "https://carlos-fermin-bautizo.netlify.app").replace(/\/$/, "");
 const input = process.argv[2] ?? "data/invitados.csv";
 const encode = (name, passes) => Buffer.from(JSON.stringify({ n: name, p: passes })).toString("base64url");
 const csv = (v) => `"${String(v).replace(/"/g, '""')}"`;

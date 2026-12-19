@@ -4,7 +4,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import QRCode from "qrcode";
 
-const base = (process.env.SITE_URL ?? "https://bautizo-carlos.netlify.app").replace(/\/$/, "");
+const base = (process.env.SITE_URL ?? "https://carlos-fermin-bautizo.netlify.app").replace(/\/$/, "");
 const args = process.argv.slice(2);
 
 const encode = (name, passes) =>
