@@ -1,0 +1,142 @@
+---
+// Ojitos de caricatura que asoman por el borde de un panel y siguen el dedo o el puntero.
+// Diseño propio, sin JS pesado: solo mueve las pupilas.
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<peek-eyes class:list={["peek-eyes", className]} aria-hidden="true">
+  <span class="eye">
+    <span class="pupil"></span>
+  </span>
+  <span class="eye">
+    <span class="pupil"></span>
+  </span>
+</peek-eyes>
+
+<style>
+  .peek-eyes {
+    position: absolute;
+    display: flex;
+    gap: 6px;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .eye {
+    position: relative;
+    display: block;
+    width: 30px;
+    height: 34px;
+    border-radius: 9999px;
+    background: var(--color-neutral-50);
+    border: 2px solid var(--color-accent-900);
+    box-shadow: 0 2px 0 rgb(29 46 93 / 0.35);
+    animation: peek-blink 4.2s infinite;
+    transform-origin: 50% 60%;
+  }
+
+  .eye:nth-child(2) {
+    animation-delay: 40ms;
+  }
+
+  .pupil {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 13px;
+    height: 15px;
+    margin: -7.5px 0 0 -6.5px;
+    border-radius: 9999px;
+    background: var(--color-accent-900);
+    transition: transform 120ms linear;
+  }
+
+  .pupil::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 4px;
+    height: 4px;
+    border-radius: 9999px;
+    background: #fff;
+  }
+
+  @keyframes peek-blink {
+    0%,
+    94%,
+    100% {
+      transform: scaleY(1);
+    }
+    97% {
+      transform: scaleY(0.1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eye {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  class PeekEyes extends HTMLElement {
+    private pupils: HTMLElement[] = [];
+    private raf = 0;
+    private lastMove = 0;
+    private wander = 0;
+    private target: { x: number; y: number } | null = null;
+
+    connectedCallback() {
+      this.pupils = [...this.querySelectorAll<HTMLElement>(".pupil")];
+      window.addEventListener("pointermove", this.onMove, { passive: true });
+      this.wander = window.setInterval(this.idleLook, 2600);
+    }
+
+    disconnectedCallback() {
+      window.removeEventListener("pointermove", this.onMove);
+      window.clearInterval(this.wander);
+      cancelAnimationFrame(this.raf);
+    }
+
+    private onMove = (event: PointerEvent) => {
+      this.lastMove = performance.now();
+      this.target = { x: event.clientX, y: event.clientY };
+      if (!this.raf) this.raf = requestAnimationFrame(this.update);
+    };
+
+    // Sin interacción, mira a los lados de vez en cuando
+    private idleLook = () => {
+      if (performance.now() - this.lastMove < 3000) return;
+      const rect = this.getBoundingClientRect();
+      this.target = {
+        x: rect.left + rect.width / 2 + (Math.random() - 0.5) * 400,
+        y: rect.top + rect.height / 2 + (Math.random() - 0.3) * 200,
+      };
+      if (!this.raf) this.raf = requestAnimationFrame(this.update);
+    };
+
+    private update = () => {
+      this.raf = 0;
+      if (!this.target) return;
+      for (const pupil of this.pupils) {
+        const eye = pupil.parentElement as HTMLElement;
+        const r = eye.getBoundingClientRect();
+        const dx = this.target.x - (r.left + r.width / 2);
+        const dy = this.target.y - (r.top + r.height / 2);
+        const dist = Math.hypot(dx, dy) || 1;
+        const reach = Math.min(6, dist / 12);
+        pupil.style.transform = `translate(${(dx / dist) * reach}px, ${(dy / dist) * reach}px)`;
+      }
+    };
+  }
+
+  if (!customElements.get("peek-eyes")) {
+    customElements.define("peek-eyes", PeekEyes);
+  }
+</script>

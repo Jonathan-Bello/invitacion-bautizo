@@ -8,6 +8,7 @@ import {
   DoubleSide,
   ExtrudeGeometry,
   Group,
+  IcosahedronGeometry,
   SphereGeometry,
   Mesh,
   MeshLambertMaterial,
@@ -19,7 +20,6 @@ import {
   Vector3,
 } from "three";
 import { createCanvas, createLoop, rand } from "./kit";
-import { puzzleGeometry } from "./puzzle";
 
 // Ala angulosa: solo líneas rectas, como una paloma low poly de N64
 function wingShape(): Shape {
@@ -39,66 +39,107 @@ function wingShape(): Shape {
   return s;
 }
 
-// Pieza de rompecabezas blanca con alas, ojos y pico: la "paloma" de la portada
+// Criatura voladora original (avecita low poly): cuerpo redondo, ojos grandes,
+// penacho dorado, alas cortas y patas naranjas. Sustituye a la paloma SVG.
 function buildDove() {
-  const white = new MeshLambertMaterial({
+  const body = new MeshLambertMaterial({
+    color: 0xcfe6ff,
+    flatShading: true,
+    emissive: 0x8fb4e6,
+    emissiveIntensity: 0.3,
+  });
+  const belly = new MeshLambertMaterial({
     color: 0xffffff,
     flatShading: true,
-    emissive: 0x9fb4d8,
+    emissive: 0xbcd4f0,
     emissiveIntensity: 0.3,
   });
   const wingMat = new MeshLambertMaterial({
-    color: 0xf4f8ff,
+    color: 0x9fc8f5,
     flatShading: true,
     side: DoubleSide,
-    emissive: 0x9fb4d8,
+    emissive: 0x6f9fdc,
     emissiveIntensity: 0.3,
   });
-  const orange = new MeshLambertMaterial({
-    color: 0xf0a030,
+  const gold = new MeshLambertMaterial({
+    color: 0xf2c230,
     flatShading: true,
-    emissive: 0x7a4a10,
+    emissive: 0x8a5a00,
+    emissiveIntensity: 0.45,
+  });
+  const orange = new MeshLambertMaterial({
+    color: 0xf0883a,
+    flatShading: true,
+    emissive: 0x7a3a10,
     emissiveIntensity: 0.3,
   });
   const dark = new MeshLambertMaterial({ color: 0x1d2e5d, flatShading: true });
   const eyeWhite = new MeshLambertMaterial({
     color: 0xffffff,
     emissive: 0xffffff,
-    emissiveIntensity: 0.4,
+    emissiveIntensity: 0.45,
   });
 
   const dove = new Group();
 
-  const piece = new Mesh(puzzleGeometry(), white);
-  dove.add(piece);
+  const torso = new Mesh(new IcosahedronGeometry(0.55, 1), body);
+  torso.scale.set(1, 1.08, 0.9);
+  dove.add(torso);
 
-  // Cara: ojos grandes y pico corto al frente
-  const face = new Group();
-  face.position.z = 0.14;
-  for (const x of [-0.13, 0.13]) {
-    const eye = new Mesh(new SphereGeometry(0.1, 10, 8), eyeWhite);
-    eye.position.set(x, 0.1, 0);
-    face.add(eye);
-    const pupil = new Mesh(new SphereGeometry(0.05, 8, 6), dark);
-    pupil.position.set(x + 0.015, 0.1, 0.085);
-    face.add(pupil);
+  const tummy = new Mesh(new IcosahedronGeometry(0.4, 1), belly);
+  tummy.scale.set(0.95, 1, 0.6);
+  tummy.position.set(0, -0.18, 0.3);
+  dove.add(tummy);
+
+  // Penacho: tres conitos dorados
+  for (const [x, rz, h] of [
+    [-0.16, 0.45, 0.34],
+    [0, 0, 0.44],
+    [0.16, -0.45, 0.34],
+  ] as const) {
+    const feather = new Mesh(new ConeGeometry(0.07, h, 4), gold);
+    feather.position.set(x, 0.62 + h / 2 - 0.05, 0);
+    feather.rotation.z = rz;
+    dove.add(feather);
   }
-  const beak = new Mesh(new ConeGeometry(0.075, 0.2, 4), orange);
+
+  // Cara: ojos enormes con pupilas que miran a la cámara, y pico corto
+  const face = new Group();
+  face.position.set(0, 0.16, 0.42);
+  const eyes: { lid: Mesh; pupil: Mesh }[] = [];
+  for (const x of [-0.2, 0.2]) {
+    const eye = new Mesh(new SphereGeometry(0.17, 10, 8), eyeWhite);
+    eye.position.set(x, 0, 0);
+    face.add(eye);
+    const pupil = new Mesh(new SphereGeometry(0.085, 8, 6), dark);
+    pupil.position.set(x, 0, 0.13);
+    face.add(pupil);
+    eyes.push({ lid: eye, pupil });
+  }
+  const beak = new Mesh(new ConeGeometry(0.1, 0.22, 4), orange);
   beak.rotation.x = Math.PI / 2;
   beak.rotation.z = Math.PI / 4;
-  beak.position.set(0, -0.08, 0.06);
+  beak.position.set(0, -0.2, 0.06);
   face.add(beak);
   dove.add(face);
 
-  // Alas: planas, en el plano de la pantalla, aletean hacia arriba y abajo
-  const wingGeo = new ExtrudeGeometry(wingShape(), { depth: 0.02, bevelEnabled: false });
+  // Patitas
+  for (const x of [-0.2, 0.2]) {
+    const foot = new Mesh(new ConeGeometry(0.09, 0.26, 3), orange);
+    foot.rotation.x = Math.PI / 2;
+    foot.position.set(x, -0.62, 0.12);
+    dove.add(foot);
+  }
+
+  // Alas cortas, planas, en el plano de la pantalla
+  const wingGeo = new ExtrudeGeometry(wingShape(), { depth: 0.03, bevelEnabled: false });
   const makeWing = (side: 1 | -1) => {
     const pivot = new Group();
-    pivot.position.set(0.46 * side, 0.02, 0);
+    pivot.position.set(0.52 * side, 0.02, 0);
     pivot.scale.x = side;
     const mesh = new Mesh(wingGeo, wingMat);
-    mesh.scale.set(0.8, 0.8, 1);
-    mesh.rotation.z = -Math.PI / 2; // la punta (+Y) pasa a apuntar hacia afuera (+X)
+    mesh.scale.set(0.62, 0.62, 1);
+    mesh.rotation.z = -Math.PI / 2;
     pivot.add(mesh);
     dove.add(pivot);
     return pivot;
@@ -110,12 +151,13 @@ function buildDove() {
     dove,
     wingR,
     wingL,
+    eyes,
     dispose() {
       dove.traverse((o) => {
         const m = o as Mesh;
         if (m.geometry) m.geometry.dispose();
       });
-      [white, wingMat, orange, dark, eyeWhite].forEach((m) => m.dispose());
+      [body, belly, wingMat, gold, orange, dark, eyeWhite].forEach((m) => m.dispose());
     },
   };
 }
@@ -157,7 +199,7 @@ export function mountDove(host: HTMLElement, anchor: HTMLElement, hero: HTMLElem
   key.position.set(-0.4, 0.8, 1);
   scene.add(key);
 
-  const { dove, wingR, wingL, dispose: disposeDove } = buildDove();
+  const { dove, wingR, wingL, eyes, dispose: disposeDove } = buildDove();
   dove.visible = false;
   scene.add(dove);
 
@@ -202,7 +244,7 @@ export function mountDove(host: HTMLElement, anchor: HTMLElement, hero: HTMLElem
     camera.position.z = H / 2 / Math.tan((FOV * Math.PI) / 360);
     camera.updateProjectionMatrix();
     // La pieza mide 1 unidad; con las alas abiertas ocupa unas 2.8
-    size = Math.max(52, Math.min(80, W * 0.15));
+    size = Math.max(60, Math.min(92, W * 0.17));
     dove.scale.setScalar(size);
     // Destino estable: esquina superior derecha de la foto (el SVG se anima, no sirve de guía)
     const photo = anchor.getBoundingClientRect();
@@ -252,10 +294,27 @@ export function mountDove(host: HTMLElement, anchor: HTMLElement, hero: HTMLElem
       dove.rotation.y = Math.sin(t * 0.9) * 0.18;
 
       const freq = moving ? 12 : 3;
-      const amp = moving ? 0.85 : 0.3;
+      const amp = moving ? 0.85 : 0.2;
       const flap = Math.sin(t * freq) * amp + 0.25;
       wingR.rotation.z = flap;
       wingL.rotation.z = flap;
+
+      // Al posarse, saluda a la cámara con el ala derecha cada ~4 s
+      if (!moving) {
+        const cycle = (t - flightStart - FLIGHT) % 4;
+        if (cycle >= 0 && cycle < 1.6) {
+          wingR.rotation.z = 1.25 + Math.sin(cycle * 14) * 0.35;
+          dove.rotation.z = -0.06;
+        }
+      }
+
+      // Parpadeo
+      const blink = t % 3.4 > 3.28 ? 0.12 : 1;
+      for (const { lid, pupil } of eyes) {
+        lid.scale.y = blink;
+        pupil.visible = blink > 0.5;
+      }
+
       // Rebote suave (squash and stretch) al volar y al posarse
       const squash = 1 + Math.sin(t * (moving ? 12 : 3)) * (moving ? 0.05 : 0.025);
       dove.scale.set(size / squash, size * squash, size);

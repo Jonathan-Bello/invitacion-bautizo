@@ -3,6 +3,7 @@ import type { EventPlace } from "@data/event";
 import MapPinIcon from "@components/icons/MapPinIcon.astro";
 import ClockIcon from "@components/icons/ClockIcon.astro";
 import Button from "./Button.astro";
+import PeekEyes from "./PeekEyes.astro";
 
 interface Props {
   event: EventPlace;
@@ -11,7 +12,8 @@ interface Props {
 const { event } = Astro.props;
 ---
 
-<article class="flex h-full flex-col gap-4 rounded-lg bg-bg p-6 shadow-md">
+<article class="relative flex h-full flex-col gap-4 rounded-lg bg-bg p-6 shadow-md">
+  <PeekEyes class="right-6 -top-5" />
   <p class="w-fit rounded-full bg-accent-100 px-3 py-1 text-xs font-semibold uppercase leading-[1.4] tracking-[0.08em] text-accent-700">
     {event.label}
   </p>

@@ -19,7 +19,6 @@ import SectionTitle from "@components/ui/SectionTitle.astro";
           1
         </span>
       </div>
-      <p class="birthday-hint mt-2 text-sm font-semibold text-accent-700">¡Mira, te está viendo!</p>
     </Reveal>
 
     <Reveal delay={2}>
@@ -38,13 +37,5 @@ import SectionTitle from "@components/ui/SectionTitle.astro";
 
   .birthday[data-three="ready"] .fallback-one {
     display: none;
-  }
-
-  .birthday-hint {
-    display: none;
-  }
-
-  .birthday[data-three="ready"] + .birthday-hint {
-    display: block;
   }
 </style>
