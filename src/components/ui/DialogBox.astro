@@ -201,7 +201,6 @@ const lines = [
     private index = 0;
     private timer = 0;
     private typing = false;
-    private shown = false;
     private textEl!: HTMLElement;
     private nextBtn!: HTMLButtonElement;
     private confirmEl!: HTMLElement;
@@ -216,22 +215,14 @@ const lines = [
       this.querySelector("[data-close]")?.addEventListener("click", this.close);
       this.confirmEl.addEventListener("click", this.close);
 
-      document.addEventListener("fx:landed", this.show);
-      // Sin efectos 3D (no hay aterrizaje), aparece poco después de abrir el sobre
-      document.addEventListener("invitation:open", this.onOpen);
+      // Solo aparece cuando tocan a Plumín
+      document.addEventListener("plumin:poke", this.show);
     }
 
     disconnectedCallback() {
       window.clearTimeout(this.timer);
-      document.removeEventListener("fx:landed", this.show);
-      document.removeEventListener("invitation:open", this.onOpen);
+      document.removeEventListener("plumin:poke", this.show);
     }
-
-    private onOpen = () => {
-      window.setTimeout(() => {
-        if (!document.documentElement.dataset.dove3d) this.show();
-      }, 3800);
-    };
 
     private guestName() {
       const raw = document.querySelector("[data-guest-name]")?.textContent?.trim() ?? "";
@@ -239,13 +230,10 @@ const lines = [
     }
 
     private show = () => {
-      if (this.shown) return;
-      this.shown = true;
-      window.setTimeout(() => {
-        this.hidden = false;
-        this.index = 0;
-        this.type();
-      }, 700);
+      if (!this.hidden) return;
+      this.hidden = false;
+      this.index = 0;
+      this.type();
     };
 
     private close = () => {

@@ -12,7 +12,7 @@ import { puzzleGeometry } from "./puzzle";
 
 // Piezas de rompecabezas doradas que cruzan la pantalla rebotando mientras se baja.
 // El canvas se crea al aparecer una pieza y se libera cuando sale.
-const MARKS = [0.22, 0.5, 0.78]; // avance del scroll que dispara cada pieza
+const MARKS = [0.3, 0.7]; // avance del scroll que dispara cada pieza
 const FOV = 30;
 
 function runPiece(fromLeft: boolean, onDone: () => void) {
@@ -96,7 +96,11 @@ function runPiece(fromLeft: boolean, onDone: () => void) {
   return () => cancelAnimationFrame(raf);
 }
 
+let watching = false;
+
 export function watchPuzzles() {
+  if (watching) return;
+  watching = true;
   const fired = new Set<number>();
   let active = false;
   let count = 0;

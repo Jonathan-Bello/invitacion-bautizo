@@ -263,6 +263,21 @@ export function mountDove(host: HTMLElement, anchor: HTMLElement, hero: HTMLElem
   };
   document.addEventListener("invitation:open", onOpen);
 
+  let hop = -1;
+  const onPoke = (e: PointerEvent) => {
+    if (!landed) return;
+    const r = hero.getBoundingClientRect();
+    const px = e.clientX - r.left;
+    const py = e.clientY - r.top;
+    const wx = px - W / 2;
+    const wy = H / 2 - py;
+    if (Math.hypot(wx - dove.position.x, wy - dove.position.y) < size * 1.1) {
+      hop = 0;
+      document.dispatchEvent(new CustomEvent("plumin:poke"));
+    }
+  };
+  window.addEventListener("pointerdown", onPoke);
+
   let talking = false;
   let landed = false;
   const onTalk = (e: Event) => {
@@ -296,6 +311,11 @@ export function mountDove(host: HTMLElement, anchor: HTMLElement, hero: HTMLElem
       if (!moving && !landed) {
         landed = true;
         document.dispatchEvent(new CustomEvent("fx:landed"));
+      }
+      if (hop >= 0) {
+        hop += dt;
+        dove.position.y += Math.sin(Math.min(1, hop / 0.4) * Math.PI) * size * 0.25;
+        if (hop > 0.4) hop = -1;
       }
       if (!moving) {
         const bob = talking ? Math.abs(Math.sin(t * 16)) * 0.35 : 0;
@@ -379,6 +399,7 @@ export function mountDove(host: HTMLElement, anchor: HTMLElement, hero: HTMLElem
       loop.dispose();
       document.removeEventListener("invitation:open", onOpen);
       document.removeEventListener("dialog:talking", onTalk);
+      window.removeEventListener("pointerdown", onPoke);
       window.removeEventListener("resize", onResize);
       disposeDove();
       trailGeo.dispose();
